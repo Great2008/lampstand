@@ -51,3 +51,5 @@ header { z-index: 10; top: calc(64px + env(safe-area-inset-top)); background: li
 header select { border-radius: 999px; padding: 12px 18px; }
 article p { display: grid; grid-template-columns: 2.2em 1fr; margin-bottom: 1em; scroll-margin-top: calc(150px + env(safe-area-inset-top)); }
 article sup { font-size: .8em; font-weight: 600; line-height: 2.1; }
+header { margin: 0 -20px; padding: 12px 20px; }
+article p { grid-template-columns: 1.7em 1fr; }
