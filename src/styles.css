@@ -1,0 +1,15 @@
+:root { color-scheme: light; --bg: #fbf8f1; --fg: #241a22; --accent: #7a2c5c; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #170f16; --fg: #eee6ea; --accent: #d4a94a; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] { color-scheme: dark; --bg: #170f16; --fg: #eee6ea; --accent: #d4a94a; }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: Georgia, serif; }
+main { max-width: 40rem; margin: 0 auto; padding: env(safe-area-inset-top) 20px calc(100px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: env(safe-area-inset-top); background: var(--bg); padding: 12px 0; display: flex; gap: 8px; }
+select, button { font: 600 15px system-ui, sans-serif; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--accent); background: var(--bg); color: var(--fg); }
+section button { margin-right: 8px; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+article p { line-height: 1.7; margin: 0 0 .6em; }
+sup { color: var(--accent); }
+nav { display: flex; gap: 12px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }

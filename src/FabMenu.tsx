@@ -1,0 +1,115 @@
+import { useEffect, useState, type ReactNode } from "react";
+
+export type Screen = "bible" | "hymns" | "search" | "saved" | "settings";
+
+const I = (d: ReactNode) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+
+const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
+  { id: "bible", label: "Bible", icon: I(<><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z" /><path d="M12 6v13" /></>) },
+  { id: "hymns", label: "Hymns", icon: I(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>) },
+  { id: "search", label: "Search", icon: I(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>) },
+  { id: "saved", label: "Saved", icon: I(<path d="M6 3h12v18l-6-4-6 4z" />) },
+  { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
+];
+
+const GAP = 52; // vertical space per pill, in pixels
+
+// Hides on scroll down, returns on scroll up or near the top.
+// Capture mode also catches scrolling inside inner containers.
+function useHideOnScroll(resetKey: string) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    setHidden(false);
+    const last = new WeakMap<Element, number>();
+    const onScroll = (e: Event) => {
+      const el = e.target === document ? document.scrollingElement : (e.target as Element);
+      if (!el) return;
+      const y = el.scrollTop;
+      const prev = last.get(el);
+      if (prev === undefined) { last.set(el, y); return; }
+      if (Math.abs(y - prev) < 8) return; // ignore tiny jitters
+      setHidden(y > prev && y > 60);
+      last.set(el, y);
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, [resetKey]);
+
+  return hidden;
+}
+
+// Theme colors come from CSS variables, with fallbacks
+const solid = "var(--menu-bg, #3b1730)";
+const text = "var(--menu-text, #fbf6ea)";
+const gold = "var(--menu-accent, #d4a94a)";
+
+export default function FabMenu({ active, onSelect }: { active: Screen; onSelect: (s: Screen) => void }) {
+  const [open, setOpen] = useState(false);
+  const scrolledAway = useHideOnScroll(active);
+  const hidden = scrolledAway && !open;
+  const n = ITEMS.length;
+
+  return (
+    <>
+      {open && (
+        <button aria-label="Close menu" onClick={() => setOpen(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 40, border: 0, background: "rgba(0,0,0,0.5)" }} />
+      )}
+
+      <div style={{
+        position: "fixed", right: 20, zIndex: 50, width: 56, height: 56,
+        bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
+        transform: hidden ? "translateY(calc(100% + 2rem + env(safe-area-inset-bottom, 0px)))" : "none",
+        opacity: hidden ? 0 : 1,
+        visibility: hidden ? "hidden" : "visible",
+        transition: "transform .25s ease, opacity .25s ease, visibility .25s",
+      }}>
+        {ITEMS.map((it, i) => {
+          const x = -Math.round(Math.sin(((i + 1) / (n + 1)) * Math.PI) * 30);
+          const y = -(i + 1) * GAP;
+          return (
+            <button
+              key={it.id}
+              onClick={() => { onSelect(it.id); setOpen(false); }}
+              tabIndex={open ? 0 : -1}
+              aria-hidden={!open}
+              aria-current={active === it.id ? "page" : undefined}
+              style={{
+                position: "absolute", right: 6, bottom: 6, display: "flex", alignItems: "center", gap: 12,
+                whiteSpace: "nowrap", padding: "10px 20px 10px 16px", borderRadius: 999,
+                border: `1px solid ${gold}`, background: solid, color: active === it.id ? gold : text,
+                font: "600 14px system-ui, sans-serif", boxShadow: "0 6px 16px rgba(0,0,0,.3)",
+                transform: open ? `translate(${x}px, ${y}px)` : "scale(0.6)",
+                opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none",
+                transition: "transform .3s ease-out, opacity .3s ease-out",
+                transitionDelay: open ? `${i * 25}ms` : "0ms",
+              }}
+            >
+              <span style={{ color: gold, display: "flex" }}>{it.icon}</span>
+              {it.label}
+            </button>
+          );
+        })}
+
+        <button
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={open ? "Close menu" : "Open menu"}
+          style={{
+            position: "relative", display: "grid", placeItems: "center", width: 56, height: 56, padding: 0,
+            borderRadius: "50%", border: `2px solid ${gold}`, background: solid, color: text,
+            boxShadow: "0 8px 20px rgba(0,0,0,.35)",
+          }}
+        >
+          {open
+            ? I(<path d="M6 6l12 12M18 6L6 18" />)
+            : <img src="/crest.png" alt="" width={34} height={34} style={{ objectFit: "contain" }} />}
+        </button>
+      </div>
+    </>
+  );
+}
