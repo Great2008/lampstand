@@ -43,9 +43,9 @@ function useHideOnScroll(resetKey: string) {
 }
 
 // Theme colors come from CSS variables, with fallbacks
-const solid = "var(--menu-bg, #3b1730)";
-const text = "var(--menu-text, #fbf6ea)";
-const gold = "var(--menu-accent, #d4a94a)";
+const solid = "var(--menu-bg, #173D30)";
+const text = "var(--menu-text, #F3EEDC)";
+const gold = "var(--menu-accent, #C5A15A)";
 
 export default function FabMenu({ active, onSelect }: { active: Screen; onSelect: (s: Screen) => void }) {
   const [open, setOpen] = useState(false);
@@ -82,7 +82,7 @@ export default function FabMenu({ active, onSelect }: { active: Screen; onSelect
                 position: "absolute", right: 6, bottom: 6, display: "flex", alignItems: "center", gap: 12,
                 whiteSpace: "nowrap", padding: "10px 20px 10px 16px", borderRadius: 999,
                 border: `1px solid ${gold}`, background: solid, color: active === it.id ? gold : text,
-                font: "600 14px system-ui, sans-serif", boxShadow: "0 6px 16px rgba(0,0,0,.3)",
+                font: "600 14px Poppins, sans-serif", boxShadow: "0 6px 16px rgba(0,0,0,.3)",
                 transform: open ? `translate(${x}px, ${y}px)` : "scale(0.6)",
                 opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none",
                 transition: "transform .3s ease-out, opacity .3s ease-out",

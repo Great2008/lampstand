@@ -20,14 +20,20 @@ export default function App() {
   const [place, setPlace] = useStored("place", { book: 0, chapter: 0 });
   const [bible, setBible] = useState<string[][][] | null>(null);
   const [error, setError] = useState(false);
+  const [verse, setVerse] = useState(0);
 
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { window.scrollTo(0, 0); }, [place, screen]);
+  useEffect(() => { setVerse(0); window.scrollTo(0, 0); }, [place, screen]);
 
   const { book, chapter } = place;
+
+  const goToVerse = (n: number) => {
+    setVerse(n);
+    document.getElementById(`v${n}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
 
   const step = (d: 1 | -1) => {
     if (!bible) return;
@@ -48,10 +54,14 @@ export default function App() {
             <select aria-label="Chapter" value={chapter} onChange={(e) => setPlace({ book, chapter: +e.target.value })}>
               {bible?.[book].map((_, i) => <option key={i} value={i}>{i + 1}</option>)}
             </select>
+            <select aria-label="Verse" value={verse} onChange={(e) => goToVerse(+e.target.value)}>
+              <option value={0} disabled>Verse</option>
+              {bible?.[book][chapter].map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            </select>
           </header>
           {error && <p>The Bible text didn’t load. Close the app and open it again.</p>}
           <article style={{ fontSize: size }}>
-            {bible?.[book][chapter].map((v, i) => <p key={i}><sup>{i + 1}</sup> {v}</p>)}
+            {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} className={verse === i + 1 ? "picked" : undefined}><sup>{i + 1}</sup> {v}</p>)}
           </article>
           <nav>
             <button onClick={() => step(-1)}>Previous</button>
