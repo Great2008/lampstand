@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-export type Screen = "bible" | "hymns" | "search" | "saved" | "settings";
+export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "settings";
 
 const I = (d: ReactNode) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -12,6 +12,7 @@ const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "hymns", label: "Hymns", icon: I(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>) },
   { id: "search", label: "Search", icon: I(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>) },
   { id: "saved", label: "Saved", icon: I(<path d="M6 3h12v18l-6-4-6 4z" />) },
+  { id: "plans", label: "Plans", icon: I(<><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
 ];
 

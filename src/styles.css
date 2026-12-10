@@ -17,3 +17,9 @@ h1, h2 { font-family: Poppins, sans-serif; }
 header select:first-child { flex: 1; min-width: 0; }
 article p { scroll-margin-top: calc(80px + env(safe-area-inset-top)); border-radius: 6px; }
 article p.picked { background: rgba(197, 161, 90, .3); }
+nav button { flex: 1; padding: 18px 0; font-size: 17px; background: var(--accent); color: var(--bg); }
+article p.hl { background: rgba(197, 161, 90, .5); }
+.sheet { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 2px solid #C5A15A; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+.sheet button { margin: 8px 6px 0 0; }
+textarea, input[type="search"] { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 12px; font: 15px Montserrat, sans-serif; border-radius: 10px; border: 1px solid var(--accent); background: var(--bg); color: var(--fg); }
+button.row { display: block; width: 100%; text-align: left; margin: 8px 0; font-weight: 400; }

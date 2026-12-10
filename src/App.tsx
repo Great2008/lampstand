@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BOOKS } from "./books";
+import { useStored, type GoTo, type Marks } from "./store";
+import Hymns from "./Hymns";
+import Search from "./Search";
+import Saved from "./Saved";
+import Plans from "./Plans";
+import VerseSheet from "./VerseSheet";
+import { setDaily } from "./daily";
 import FabMenu, { type Screen } from "./FabMenu";
 
-const BOOKS = "Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(",");
 
 type Theme = "system" | "light" | "dark";
-
-function useStored<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
-    try { return JSON.parse(localStorage.getItem(key)!) ?? initial; } catch { return initial; }
-  });
-  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
-  return [value, setValue] as const;
-}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("bible");
@@ -21,18 +20,39 @@ export default function App() {
   const [bible, setBible] = useState<string[][][] | null>(null);
   const [error, setError] = useState(false);
   const [verse, setVerse] = useState(0);
+  const [marks, setMarks] = useStored<Marks>("marks", {});
+  const [daily, setDailyOn] = useStored("daily", false);
+  const [selected, setSelected] = useState(0);
+  const pending = useRef(0);
 
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { setVerse(0); window.scrollTo(0, 0); }, [place, screen]);
+  useEffect(() => {
+    setSelected(0);
+    const n = pending.current;
+    if (n && bible) { pending.current = 0; setTimeout(() => goToVerse(n), 50); }
+    else { setVerse(0); window.scrollTo(0, 0); }
+  }, [place, screen]);
+  // Top up the next 30 days of notifications each time the app opens
+  useEffect(() => { if (bible && daily) setDaily(true, bible); }, [bible]);
 
   const { book, chapter } = place;
 
   const goToVerse = (n: number) => {
     setVerse(n);
     document.getElementById(`v${n}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
+  const goTo: GoTo = (b, c, v = 0) => {
+    pending.current = v;
+    setPlace({ book: b, chapter: c });
+    setScreen("bible");
+  };
+
+  const toggleDaily = async () => {
+    if (bible && (await setDaily(!daily, bible))) setDailyOn(!daily);
   };
 
   const step = (d: 1 | -1) => {
@@ -61,12 +81,17 @@ export default function App() {
           </header>
           {error && <p>The Bible text didn’t load. Close the app and open it again.</p>}
           <article style={{ fontSize: size }}>
-            {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} className={verse === i + 1 ? "picked" : undefined}><sup>{i + 1}</sup> {v}</p>)}
+            {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} onClick={() => setSelected(i + 1)}
+              className={[verse === i + 1 || selected === i + 1 ? "picked" : "", marks[`${book}.${chapter}.${i + 1}`]?.hl ? "hl" : ""].join(" ")}><sup>{i + 1}</sup> {v}</p>)}
           </article>
           <nav>
             <button onClick={() => step(-1)}>Previous</button>
             <button onClick={() => step(1)}>Next</button>
           </nav>
+          {selected > 0 && bible && (
+            <VerseSheet key={selected} id={`${book}.${chapter}.${selected}`} text={bible[book][chapter][selected - 1]}
+              marks={marks} setMarks={setMarks} onClose={() => setSelected(0)} />
+          )}
         </>
       )}
 
@@ -82,12 +107,15 @@ export default function App() {
           <h2>Text size</h2>
           <input type="range" min={15} max={30} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Text size" />
           <p style={{ fontSize: size }}>Thy word is a lamp unto my feet.</p>
+          <h2>Daily verse at 6:00 am</h2>
+          <button aria-pressed={daily} onClick={toggleDaily}>{daily ? "On" : "Off"}</button>
         </section>
       )}
 
-      {(screen === "hymns" || screen === "search" || screen === "saved") && (
-        <section><h1>{screen[0].toUpperCase() + screen.slice(1)}</h1><p>Coming in the next step.</p></section>
-      )}
+      {screen === "hymns" && <Hymns size={size} />}
+      {screen === "search" && bible && <Search bible={bible} goTo={goTo} />}
+      {screen === "saved" && bible && <Saved bible={bible} marks={marks} goTo={goTo} />}
+      {screen === "plans" && bible && <Plans bible={bible} goTo={goTo} />}
 
       <FabMenu active={screen} onSelect={setScreen} />
     </main>
