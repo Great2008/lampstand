@@ -7,6 +7,7 @@ import Saved from "./Saved";
 import Plans from "./Plans";
 import VerseSheet from "./VerseSheet";
 import { setDaily } from "./daily";
+import { PALETTES, swatch, applyPalette } from "./palettes";
 import FabMenu, { type Screen } from "./FabMenu";
 
 
@@ -24,6 +25,8 @@ export default function App() {
   const [daily, setDailyOn] = useStored("daily", false);
   const [selected, setSelected] = useState(0);
   const pending = useRef(0);
+  const [palette, setPalette] = useStored("palette", "Emerald");
+  useEffect(() => { applyPalette(palette); }, [palette]);
 
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
@@ -104,6 +107,14 @@ export default function App() {
               {t[0].toUpperCase() + t.slice(1)}
             </button>
           ))}
+          <h2>Color</h2>
+          <div className="palettes">
+            {PALETTES.map((p) => (
+              <button key={p} aria-pressed={palette === p} onClick={() => setPalette(p)}>
+                <span style={{ background: swatch(p) }} />{p}
+              </button>
+            ))}
+          </div>
           <h2>Text size</h2>
           <input type="range" min={15} max={30} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Text size" />
           <p style={{ fontSize: size }}>Thy word is a lamp unto my feet.</p>
