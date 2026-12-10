@@ -1,4 +1,6 @@
 name: Build APK
+permissions:
+  contents: write
 on:
   push:
     branches: [main]
@@ -17,8 +19,29 @@ jobs:
       - run: test -d android || npx cap add android
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#173D30' --iconBackgroundColorDark '#173D30' --splashBackgroundColor '#173D30' --splashBackgroundColorDark '#112D23'
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Set version
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          V=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$V\"/" android/app/build.gradle
+      - run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/key.jks" --ks-key-alias lampstand \
+            --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out lampstand.apk aligned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: lampstand-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: lampstand.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 && { echo "v$VERSION already released"; exit 0; }
+          gh release create "v$VERSION" lampstand.apk --title "Lampstand $VERSION" --notes "Lampstand $VERSION"
