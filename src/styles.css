@@ -26,3 +26,28 @@ button.row { display: block; width: 100%; text-align: left; margin: 8px 0; font-
 .palettes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .palettes button { display: flex; align-items: center; gap: 8px; margin: 0; }
 .palettes span { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid #888; }
+
+/* Background picture with palette wash */
+html { background: var(--bg); }
+body { background: none; }
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+body::before { z-index: -2; background: url(/bg.jpg) center bottom / cover; filter: var(--photo-filter); }
+body::after { z-index: -1; background: linear-gradient(var(--hue), var(--hue)), var(--bg); opacity: .9;
+  -webkit-mask-image: linear-gradient(#000 50%, rgba(0,0,0,.75)); mask-image: linear-gradient(#000 50%, rgba(0,0,0,.75)); }
+:root[data-theme="dark"] body::after { opacity: .94; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] body::after { opacity: .94; } }
+:root[data-photo="off"] body::before, :root[data-photo="off"] body::after { display: none; }
+
+/* Lampstand top bar */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 64px;
+  padding: env(safe-area-inset-top) 16px 0; background: var(--menu-bg); color: var(--menu-accent);
+  border-bottom: 3px solid var(--menu-accent); border-radius: 0 0 50% 50% / 0 0 14px 14px; }
+.top img { width: 44px; height: 44px; }
+.top span { flex: 1; font: 600 26px Poppins, sans-serif; font-variant: small-caps; letter-spacing: 1px; }
+.top button { border: 0; background: none; color: inherit; padding: 8px; }
+
+main { padding-top: 0; }
+header { z-index: 10; top: calc(64px + env(safe-area-inset-top)); background: linear-gradient(var(--hue), var(--hue)), var(--bg); }
+header select { border-radius: 999px; padding: 12px 18px; }
+article p { display: grid; grid-template-columns: 2.2em 1fr; margin-bottom: 1em; scroll-margin-top: calc(150px + env(safe-area-inset-top)); }
+article sup { font-size: .8em; font-weight: 600; line-height: 2.1; }

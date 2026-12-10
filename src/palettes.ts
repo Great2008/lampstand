@@ -23,7 +23,9 @@ export function applyPalette(name: string) {
     "--d-bg": dbg, "--d-fg": mono ? "#FFFFFF" : "#F8F4E3", "--d-acc": gold,
     "--gold": gold === "#FFFFFF" ? "#888888" : gold,
     "--tint": mono ? "#88888855" : `${gold}55`,
-    "--menu-bg": menu, "--menu-text": "#FFFFFF", "--menu-accent": gold,
+    "--menu-bg": menu,
+    "--hue": mono ? "#00000000" : `${menu}1F`,
+    "--photo-filter": mono ? "grayscale(1)" : "none", "--menu-text": "#FFFFFF", "--menu-accent": gold,
   };
   Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
 }

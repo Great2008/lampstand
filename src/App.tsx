@@ -27,6 +27,8 @@ export default function App() {
   const pending = useRef(0);
   const [palette, setPalette] = useStored("palette", "Emerald");
   useEffect(() => { applyPalette(palette); }, [palette]);
+  const [photo, setPhoto] = useStored("photo", true);
+  useEffect(() => { document.documentElement.dataset.photo = photo ? "on" : "off"; }, [photo]);
 
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
@@ -67,6 +69,14 @@ export default function App() {
   };
 
   return (
+    <>
+    <div className="top">
+      <img src="/crest.png" alt="" />
+      <span>Lampstand</span>
+      <button aria-label="Search" onClick={() => setScreen("search")}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
+    </div>
     <main>
       {screen === "bible" && (
         <>
@@ -115,6 +125,8 @@ export default function App() {
               </button>
             ))}
           </div>
+          <h2>Background picture</h2>
+          <button aria-pressed={photo} onClick={() => setPhoto(!photo)}>{photo ? "On" : "Off"}</button>
           <h2>Text size</h2>
           <input type="range" min={15} max={30} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Text size" />
           <p style={{ fontSize: size }}>Thy word is a lamp unto my feet.</p>
@@ -130,5 +142,6 @@ export default function App() {
 
       <FabMenu active={screen} onSelect={setScreen} />
     </main>
+    </>
   );
 }
