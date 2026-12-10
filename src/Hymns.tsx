@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type Hymn = { number: number; title: string; verses: { verse: number | string; text: string }[] };
+type Hymn = { number: number; title: string; chorus?: string; verses: { verse: number | string; text: string }[] };
 
 export default function Hymns({ size }: { size: number }) {
   const [hymns, setHymns] = useState<Hymn[]>([]);
@@ -15,6 +15,7 @@ export default function Hymns({ size }: { size: number }) {
     <section>
       <button onClick={() => setOpen(null)}>All hymns</button>
       <h1>{open.number}. {open.title}</h1>
+      {open.chorus && <p style={{ fontSize: size, whiteSpace: "pre-line", fontWeight: 600 }}>Chorus{"\n"}{open.chorus}</p>}
       {open.verses.map((v, i) => <p key={i} style={{ fontSize: size, whiteSpace: "pre-line", lineHeight: 1.7 }}><sup>{v.verse}</sup> {v.text}</p>)}
     </section>
   );
