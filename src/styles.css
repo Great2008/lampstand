@@ -53,3 +53,5 @@ article p { display: grid; grid-template-columns: 2.2em 1fr; margin-bottom: 1em;
 article sup { font-size: .8em; font-weight: 600; line-height: 2.1; }
 header { margin: 0 -20px; padding: 12px 20px; }
 article p { grid-template-columns: 1.7em 1fr; }
+.sheet { max-height: 75vh; overflow-y: auto; }
+.panel { max-height: 32vh; overflow-y: auto; margin-top: 8px; }

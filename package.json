@@ -1,12 +1,13 @@
 {
   "name": "lampstand",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "node scripts/fetch-bible.mjs && vite build" },
+  "scripts": { "dev": "vite", "build": "node scripts/fetch-bible.mjs && node scripts/fetch-study.mjs && vite build" },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
     "@capacitor/local-notifications": "^7.0.0",
     "@capacitor/share": "^7.0.0",
     "@fontsource/montserrat": "^5.1.0",

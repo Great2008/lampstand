@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BOOKS } from "./books";
 import { useStored, type GoTo, type Marks } from "./store";
 import Hymns from "./Hymns";
+import Dictionary from "./Dictionary";
 import Search from "./Search";
 import Saved from "./Saved";
 import Plans from "./Plans";
@@ -103,7 +104,7 @@ export default function App() {
           </nav>
           {selected > 0 && bible && (
             <VerseSheet key={selected} id={`${book}.${chapter}.${selected}`} text={bible[book][chapter][selected - 1]}
-              marks={marks} setMarks={setMarks} onClose={() => setSelected(0)} />
+              marks={marks} setMarks={setMarks} bible={bible} goTo={goTo} onClose={() => setSelected(0)} />
           )}
         </>
       )}
@@ -135,6 +136,7 @@ export default function App() {
         </section>
       )}
 
+      {screen === "dictionary" && <Dictionary size={size} />}
       {screen === "hymns" && <Hymns size={size} />}
       {screen === "search" && bible && <Search bible={bible} goTo={goTo} />}
       {screen === "saved" && bible && <Saved bible={bible} marks={marks} goTo={goTo} />}
