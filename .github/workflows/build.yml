@@ -29,7 +29,10 @@ jobs:
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#173D30' --iconBackgroundColorDark '#173D30' --splashBackgroundColor '#173D30' --splashBackgroundColorDark '#112D23'
       - name: Allow exact reminders
         run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /></manifest>#' android/app/src/main/AndroidManifest.xml
-
+      - name: Notification icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/ic_stat_lamp.xml android/app/src/main/res/drawable/
       - run: npx cap sync android
 
       - name: Set version

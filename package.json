@@ -1,7 +1,7 @@
 {
   "name": "lampstand",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "scripts": { "dev": "vite", "build": "node scripts/fetch-bible.mjs && node scripts/fetch-study.mjs && vite build" },
   "dependencies": {
