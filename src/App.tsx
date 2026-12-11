@@ -10,6 +10,7 @@ import Saved from "./Saved";
 import Plans from "./Plans";
 import VerseSheet from "./VerseSheet";
 import { setDaily } from "./daily";
+import { askExactTiming } from "./exact";
 import { PALETTES, swatch, applyPalette } from "./palettes";
 import FabMenu, { type Screen } from "./FabMenu";
 
@@ -60,6 +61,7 @@ export default function App() {
   };
 
   const toggleDaily = async () => {
+    if (!daily) await askExactTiming();
     if (bible && (await setDaily(!daily, bible))) setDailyOn(!daily);
   };
 

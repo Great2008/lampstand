@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useStored } from "./store";
 import { backUp, restore } from "./backup";
+import { askExactTiming } from "./exact";
 
 type Prayer = { id: number; text: string; answered?: number };
 const day = (t: number) => new Date(t).toLocaleDateString();
@@ -22,10 +23,11 @@ export default function Journal() {
       await LocalNotifications.cancel({ notifications: [{ id: 100 }] });
       if (time) {
         if ((await LocalNotifications.requestPermissions()).display !== "granted") return setMessage("Notifications are turned off for Lampstand.");
+        await askExactTiming();
         const [hour, minute] = time.split(":").map(Number);
         await LocalNotifications.schedule({ notifications: [{ id: 100, title: "Time to pray", body: "Your prayer journal is waiting.", schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
       }
-      setReminder(time); setMessage("");
+      setReminder(time); setMessage(time ? `Reminder set for ${time} every day.` : "");
     } catch { setMessage("The reminder could not be set."); }
   };
 
