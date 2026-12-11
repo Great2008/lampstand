@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "prayer" | "quiz" | "settings";
+export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "devotional" | "maps" | "prayer" | "quiz" | "settings";
 
 const I = (d: ReactNode) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -14,12 +14,14 @@ const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "saved", label: "Saved", icon: I(<path d="M6 3h12v18l-6-4-6 4z" />) },
   { id: "plans", label: "Plans", icon: I(<><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>) },
   { id: "dictionary", label: "Dictionary", icon: I(<><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>) },
+  { id: "devotional", label: "Devotional", icon: I(<><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></>) },
+  { id: "maps", label: "Maps", icon: I(<><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" /><path d="M9 4v14M15 6v14" /></>) },
   { id: "prayer", label: "Prayer", icon: I(<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" />) },
   { id: "quiz", label: "Quiz", icon: I(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
 ];
 
-const GAP = 48; // vertical space per pill, in pixels
+const GAP = 44; // vertical space per pill, in pixels
 
 // Hides on scroll down, returns on scroll up or near the top.
 // Capture mode also catches scrolling inside inner containers.

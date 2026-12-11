@@ -5,6 +5,9 @@ import Hymns from "./Hymns";
 import Dictionary from "./Dictionary";
 import Journal from "./Journal";
 import Quiz from "./Quiz";
+import Devotional from "./Devotional";
+import Maps from "./Maps";
+import Listen from "./Listen";
 import Search from "./Search";
 import Saved from "./Saved";
 import Plans from "./Plans";
@@ -98,6 +101,7 @@ export default function App() {
             </select>
           </header>
           {error && <p>The Bible text didn’t load. Close the app and open it again.</p>}
+          {bible && <Listen bible={bible} book={book} chapter={chapter} show={goTo} follow={goToVerse} />}
           <article style={{ fontSize: size }}>
             {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} onClick={() => setSelected(i + 1)}
               className={[verse === i + 1 || selected === i + 1 ? "picked" : "", marks[`${book}.${chapter}.${i + 1}`]?.hl ? "hl" : ""].join(" ")}><sup>{i + 1}</sup> {v}</p>)}
@@ -141,6 +145,8 @@ export default function App() {
       )}
 
       {screen === "dictionary" && <Dictionary size={size} />}
+      {screen === "devotional" && bible && <Devotional bible={bible} goTo={goTo} size={size} />}
+      {screen === "maps" && <Maps goTo={goTo} />}
       {screen === "prayer" && <Journal />}
       {screen === "quiz" && <Quiz />}
       {screen === "hymns" && <Hymns size={size} />}
