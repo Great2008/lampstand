@@ -55,3 +55,5 @@ header { margin: 0 -20px; padding: 12px 20px; }
 article p { grid-template-columns: 1.7em 1fr; }
 .sheet { max-height: 75vh; overflow-y: auto; }
 .panel { max-height: 32vh; overflow-y: auto; margin-top: 8px; }
+.card { border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-top: 12px; background: var(--bg); white-space: pre-line; }
+input[type="time"], .file { display: inline-block; margin-right: 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--accent); background: var(--bg); color: var(--fg); font: 600 15px Poppins, sans-serif; }

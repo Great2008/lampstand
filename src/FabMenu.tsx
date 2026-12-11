@@ -1,33 +1,34 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "settings";
+export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "prayer" | "quiz" | "settings";
 
 const I = (d: ReactNode) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 );
 
-const ITEMS: { id: Screen;label: string;icon: ReactNode } [] = [
+const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "bible", label: "Bible", icon: I(<><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z" /><path d="M12 6v13" /></>) },
   { id: "hymns", label: "Hymns", icon: I(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>) },
   { id: "search", label: "Search", icon: I(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>) },
   { id: "saved", label: "Saved", icon: I(<path d="M6 3h12v18l-6-4-6 4z" />) },
   { id: "plans", label: "Plans", icon: I(<><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>) },
   { id: "dictionary", label: "Dictionary", icon: I(<><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>) },
+  { id: "prayer", label: "Prayer", icon: I(<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" />) },
+  { id: "quiz", label: "Quiz", icon: I(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
 ];
 
-const GAP = 52; // vertical space per pill, in pixels
+const GAP = 48; // vertical space per pill, in pixels
 
 // Hides on scroll down, returns on scroll up or near the top.
 // Capture mode also catches scrolling inside inner containers.
 function useHideOnScroll(resetKey: string) {
   const [hidden, setHidden] = useState(false);
-  
+
   useEffect(() => {
     setHidden(false);
-    const last = new WeakMap < Element,
-      number > ();
+    const last = new WeakMap<Element, number>();
     const onScroll = (e: Event) => {
       const el = e.target === document ? document.scrollingElement : (e.target as Element);
       if (!el) return;
@@ -41,7 +42,7 @@ function useHideOnScroll(resetKey: string) {
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", onScroll, { capture: true });
   }, [resetKey]);
-  
+
   return hidden;
 }
 
@@ -50,12 +51,12 @@ const solid = "var(--menu-bg, #173D30)";
 const text = "var(--menu-text, #F3EEDC)";
 const gold = "var(--menu-accent, #C5A15A)";
 
-export default function FabMenu({ active, onSelect }: { active: Screen;onSelect: (s: Screen) => void }) {
+export default function FabMenu({ active, onSelect }: { active: Screen; onSelect: (s: Screen) => void }) {
   const [open, setOpen] = useState(false);
   const scrolledAway = useHideOnScroll(active);
   const hidden = scrolledAway && !open;
   const n = ITEMS.length;
-  
+
   return (
     <>
       {open && (

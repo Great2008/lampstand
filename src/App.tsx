@@ -3,6 +3,8 @@ import { BOOKS } from "./books";
 import { useStored, type GoTo, type Marks } from "./store";
 import Hymns from "./Hymns";
 import Dictionary from "./Dictionary";
+import Journal from "./Journal";
+import Quiz from "./Quiz";
 import Search from "./Search";
 import Saved from "./Saved";
 import Plans from "./Plans";
@@ -137,6 +139,8 @@ export default function App() {
       )}
 
       {screen === "dictionary" && <Dictionary size={size} />}
+      {screen === "prayer" && <Journal />}
+      {screen === "quiz" && <Quiz />}
       {screen === "hymns" && <Hymns size={size} />}
       {screen === "search" && bible && <Search bible={bible} goTo={goTo} />}
       {screen === "saved" && bible && <Saved bible={bible} marks={marks} goTo={goTo} />}
