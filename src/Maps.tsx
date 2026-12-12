@@ -28,7 +28,7 @@ const MAPS: BibleMap[] = [
       { name: "Succoth", lat: 30.6, lon: 32.3, note: "One of the first recorded stages after leaving Egypt.", ref: [1, 12] },
       { name: "Wilderness of Shur", lat: 30.5, lon: 32.8, note: "The wilderness reached after crossing the sea.", ref: [1, 15] },
       { name: "Mount Sinai", lat: 28.54, lon: 33.97, note: "Israel camped here and received the covenant.", ref: [1, 19] },
-      { name: "Kadesh-barnea", lat: 30.65, lon: 34.42, note: "A major wilderness encampment.", ref: [4, 13] },
+      { name: "Kadesh-barnea", lat: 30.65, lon: 34.42, note: "A major wilderness encampment.", ref: [3, 13] },
       { name: "Mount Nebo", lat: 31.77, lon: 35.72, note: "Moses viewed the promised land from this mountain.", ref: [4, 34] },
     ] },
   { id: "conquest", title: "Joshua's Conquest", era: "Old Testament",
@@ -116,7 +116,7 @@ export default function Maps({ goTo }: { goTo: GoTo }) {
   const viewWidth = width / zoom, viewHeight = height / zoom;
   const viewBox = `${(width - viewWidth) / 2} ${(height - viewHeight) / 2} ${viewWidth} ${viewHeight}`;
   const chooseMap = (id: string) => { setSelectedId(id); setActiveStop(0); setZoom(1); };
-  const read = (ref: [number, number]) => goTo(ref[0], ref[1]);
+  const read = (ref: [number, number]) => goTo(ref[0], ref[1] - 1); // refs are book index, chapter number
 
   return (
     <section className="bible-atlas">
@@ -175,7 +175,7 @@ export default function Maps({ goTo }: { goTo: GoTo }) {
       <div className="atlas-detail" aria-live="polite">
         <small>LOCATION {activeStop+1} OF {selected.stops.length}</small>
         <h3>{stop.name}</h3><p>{stop.note}</p>
-        <p><strong>Suggested reading:</strong> {BOOKS[stop.ref[0]]} {stop.ref[1]+1}</p>
+        <p><strong>Suggested reading:</strong> {BOOKS[stop.ref[0]]} {stop.ref[1]}</p>
         <button onClick={() => read(stop.ref)}>Read this passage</button>
       </div>
 
