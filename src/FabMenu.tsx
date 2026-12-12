@@ -7,7 +7,7 @@ const I = (d: ReactNode) => (
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 );
 
-const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
+const ALL: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "bible", label: "Bible", icon: I(<><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z" /><path d="M12 6v13" /></>) },
   { id: "hymns", label: "Hymns", icon: I(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>) },
   { id: "search", label: "Search", icon: I(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>) },
@@ -20,6 +20,14 @@ const ITEMS: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "quiz", label: "Quiz", icon: I(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
 ];
+
+const find = (id: Screen) => ALL.find((i) => i.id === id)!;
+const GROUPS = [
+  { key: "read", label: "Read", icon: find("bible").icon, items: ["bible", "search", "saved", "plans"] as Screen[] },
+  { key: "study", label: "Study", icon: find("dictionary").icon, items: ["dictionary", "maps", "quiz"] as Screen[] },
+  { key: "worship", label: "Worship", icon: find("hymns").icon, items: ["hymns", "devotional", "prayer"] as Screen[] },
+];
+type Entry = { key: string; label: string; icon: ReactNode; on: boolean; run: () => void };
 
 const GAP = 44; // vertical space per pill, in pixels
 
@@ -57,12 +65,25 @@ export default function FabMenu({ active, onSelect }: { active: Screen; onSelect
   const [open, setOpen] = useState(false);
   const scrolledAway = useHideOnScroll(active);
   const hidden = scrolledAway && !open;
-  const n = ITEMS.length;
+  const [group, setGroup] = useState<string | null>(null);
+  const close = () => { setOpen(false); setGroup(null); };
+  const pick = (id: Screen) => { onSelect(id); close(); };
+  const current = GROUPS.find((g) => g.key === group);
+  const entries: Entry[] = current
+    ? [
+        { key: "back", label: "Back", icon: I(<path d="M15 6l-6 6 6 6" />), on: false, run: () => setGroup(null) },
+        ...current.items.map((id) => ({ key: id, label: find(id).label, icon: find(id).icon, on: active === id, run: () => pick(id) })),
+      ]
+    : [
+        ...GROUPS.map((g) => ({ key: g.key, label: `${g.label} ›`, icon: g.icon, on: g.items.includes(active), run: () => setGroup(g.key) })),
+        { key: "settings", label: "Settings", icon: find("settings").icon, on: active === "settings", run: () => pick("settings") },
+      ];
+  const n = entries.length;
 
   return (
     <>
       {open && (
-        <button aria-label="Close menu" onClick={() => setOpen(false)}
+        <button aria-label="Close menu" onClick={close}
           style={{ position: "fixed", inset: 0, zIndex: 40, border: 0, background: "rgba(0,0,0,0.5)" }} />
       )}
 
@@ -74,20 +95,20 @@ export default function FabMenu({ active, onSelect }: { active: Screen; onSelect
         visibility: hidden ? "hidden" : "visible",
         transition: "transform .25s ease, opacity .25s ease, visibility .25s",
       }}>
-        {ITEMS.map((it, i) => {
+        {entries.map((it, i) => {
           const x = -Math.round(Math.sin(((i + 1) / (n + 1)) * Math.PI) * 30);
           const y = -(i + 1) * GAP;
           return (
             <button
-              key={it.id}
-              onClick={() => { onSelect(it.id); setOpen(false); }}
+              key={it.key}
+              onClick={it.run}
               tabIndex={open ? 0 : -1}
               aria-hidden={!open}
-              aria-current={active === it.id ? "page" : undefined}
+              aria-current={it.on ? "page" : undefined}
               style={{
                 position: "absolute", right: 6, bottom: 6, display: "flex", alignItems: "center", gap: 12,
                 whiteSpace: "nowrap", padding: "10px 20px 10px 16px", borderRadius: 999,
-                border: `1px solid ${gold}`, background: solid, color: active === it.id ? gold : text,
+                border: `1px solid ${gold}`, background: solid, color: it.on ? gold : text,
                 font: "600 14px Poppins, sans-serif", boxShadow: "0 6px 16px rgba(0,0,0,.3)",
                 transform: open ? `translate(${x}px, ${y}px)` : "scale(0.6)",
                 opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none",
@@ -102,7 +123,7 @@ export default function FabMenu({ active, onSelect }: { active: Screen; onSelect
         })}
 
         <button
-          onClick={() => setOpen(!open)}
+          onClick={() => (open ? close() : setOpen(true))}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
           style={{
