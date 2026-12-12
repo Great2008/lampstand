@@ -7,6 +7,7 @@ import Journal from "./Journal";
 import Quiz from "./Quiz";
 import Devotional from "./Devotional";
 import Maps from "./Maps";
+import Update from "./Update";
 import Listen from "./Listen";
 import Search from "./Search";
 import Saved from "./Saved";
@@ -85,6 +86,7 @@ export default function App() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
     </div>
+    <Update />
     <main>
       {screen === "bible" && (
         <>
@@ -141,6 +143,7 @@ export default function App() {
           <p style={{ fontSize: size }}>Thy word is a lamp unto my feet.</p>
           <h2>Daily verse at 6:00 am</h2>
           <button aria-pressed={daily} onClick={toggleDaily}>{daily ? "On" : "Off"}</button>
+          <p><small>Lampstand version {__APP_VERSION__}</small></p>
         </section>
       )}
 
