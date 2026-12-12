@@ -1,39 +1,41 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Share } from "@capacitor/share";
-import { SUPABASE_KEY, SUPABASE_URL } from "./config";
-import { scheduleDaily } from "./exact";
+import { rescheduleDevos, setDevoReminder, syncDevotionals, type Post } from "./devoSync";
 import { parseRef } from "./ref";
 import { useStored, type Bible, type GoTo } from "./store";
 
-type Post = { id: string; title: string; date: string; excerpt: string; body: string; tags: string[]; read_time: string };
-
 const inline = (t: string): ReactNode[] =>
   t.split(/(\*\*[^*]+\*\*)/).map((s, i) => (s.startsWith("**") ? <strong key={i}>{s.slice(2, -2)}</strong> : s));
+const saved = (): Post[] => { try { return JSON.parse(localStorage.getItem("devos")!) ?? []; } catch { return []; } };
 
 export default function Devotional({ bible, goTo, size }: { bible: Bible; goTo: GoTo; size: number }) {
-  const [posts, setPosts] = useStored<Post[]>("devos", []);
+  const [posts, setPosts] = useState<Post[]>(saved);
   const [open, setOpen] = useState<Post | null>(null);
   const [time, setTime] = useStored("devoTime", "");
   const [note, setNote] = useState("");
-  const [offline, setOffline] = useState(false);
+  const [busy, setBusy] = useState(false);
   const today = new Date().toLocaleDateString("en-CA");
 
   useEffect(() => {
-    fetch(`${SUPABASE_URL}/rest/v1/posts?select=id,title,date,excerpt,body,tags,read_time&type=eq.devotional&published=eq.true&order=date.desc&limit=60`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d: Post[]) => { setPosts(d); setOffline(false); })
-      .catch(() => setOffline(true));
+    const reload = () => setPosts(saved());
+    window.addEventListener("devos-updated", reload);
+    return () => window.removeEventListener("devos-updated", reload);
   }, []);
 
-  const shown = posts.filter((p) => p.date <= today);
+  const check = async () => {
+    setBusy(true);
+    setNote((await syncDevotionals(true)) ? "Up to date." : navigator.onLine ? "Could not check for updates." : "You are offline.");
+    setBusy(false);
+  };
   const remind = async (t: string) => {
     try {
-      const ok = await scheduleDaily(101, "Today's devotional", "Your devotional is ready.", t);
-      if (ok) { setTime(t); setNote(t ? `Reminder set for ${t} every day.` : ""); } else setNote("Notifications are turned off for Lampstand.");
+      if (await setDevoReminder(t)) { setTime(t); setNote(t ? `Reminder set for ${t} every day.` : ""); }
+      else setNote("Notifications are turned off for Lampstand.");
     } catch { setNote("The reminder could not be set."); }
   };
+  useEffect(() => { rescheduleDevos(); }, []);
 
+  const shown = posts.filter((p) => p.date <= today);
   if (open) return (
     <section style={{ fontSize: size }}>
       <button onClick={() => setOpen(null)}>Back</button>
@@ -53,13 +55,14 @@ export default function Devotional({ bible, goTo, size }: { bible: Bible; goTo: 
   return (
     <section>
       <h1>Devotional</h1>
-      {offline && <p>You are offline. Showing saved devotionals.</p>}
-      {!shown.length && !offline && <p>No devotionals yet.</p>}
+      {!shown.length && <p>No devotionals yet. They download when you are online.</p>}
       {shown.map((p, i) => (
         <button className="row" key={p.id} onClick={() => setOpen(p)}>
-          <small>{i === 0 ? "Latest · " : ""}{p.date}</small><br /><strong>{p.title}</strong><br />{p.excerpt}
+          <small>{p.date === today ? "Today" : p.date}</small><br /><strong>{p.title}</strong><br />{p.excerpt}
         </button>
       ))}
+      <button disabled={busy} onClick={check}>{busy ? "Checking…" : "Check for new devotionals"}</button>
+      <p><small>Last updated: {localStorage.getItem("devosSynced") ?? "never"}</small></p>
       <h2>Daily reminder</h2>
       <input type="time" value={time} onChange={(e) => remind(e.target.value)} />
       {time && <button onClick={() => remind("")}>Turn off</button>}

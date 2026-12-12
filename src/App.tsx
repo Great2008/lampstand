@@ -8,6 +8,7 @@ import Quiz from "./Quiz";
 import Devotional from "./Devotional";
 import Maps from "./Maps";
 import Update from "./Update";
+import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
 import Search from "./Search";
 import Saved from "./Saved";
@@ -35,6 +36,14 @@ export default function App() {
   const pending = useRef(0);
   const [palette, setPalette] = useStored("palette", "Emerald");
   useEffect(() => { applyPalette(palette); }, [palette]);
+  useEffect(() => {
+    const check = () => { syncDevotionals(); };
+    const visible = () => { if (document.visibilityState === "visible") check(); };
+    check();
+    window.addEventListener("online", check);
+    document.addEventListener("visibilitychange", visible);
+    return () => { window.removeEventListener("online", check); document.removeEventListener("visibilitychange", visible); };
+  }, []);
   const [photo, setPhoto] = useStored("photo", true);
   useEffect(() => { document.documentElement.dataset.photo = photo ? "on" : "off"; }, [photo]);
 
