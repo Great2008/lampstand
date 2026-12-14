@@ -10,6 +10,7 @@ import Maps from "./Maps";
 import Update from "./Update";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
+import Picker from "./Picker";
 import Search from "./Search";
 import Saved from "./Saved";
 import Plans from "./Plans";
@@ -30,6 +31,7 @@ export default function App() {
   const [bible, setBible] = useState<string[][][] | null>(null);
   const [error, setError] = useState(false);
   const [verse, setVerse] = useState(0);
+  const [picking, setPicking] = useState(false);
   const [marks, setMarks] = useStored<Marks>("marks", {});
   const [daily, setDailyOn] = useStored("daily", false);
   const [selected, setSelected] = useState(0);
@@ -100,17 +102,14 @@ export default function App() {
       {screen === "bible" && (
         <>
           <header>
-            <select aria-label="Book" value={book} onChange={(e) => setPlace({ book: +e.target.value, chapter: 0 })}>
-              {BOOKS.map((name, i) => <option key={name} value={i}>{name}</option>)}
-            </select>
-            <select aria-label="Chapter" value={chapter} onChange={(e) => setPlace({ book, chapter: +e.target.value })}>
-              {bible?.[book].map((_, i) => <option key={i} value={i}>{i + 1}</option>)}
-            </select>
-            <select aria-label="Verse" value={verse} onChange={(e) => goToVerse(+e.target.value)}>
-              <option value={0} disabled>Verse</option>
-              {bible?.[book][chapter].map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-            </select>
+            <button className="loc" onClick={() => setPicking(true)}>
+              {BOOKS[book]} {chapter + 1}{verse ? `:${verse}` : ""} ▾
+            </button>
           </header>
+          {picking && bible && (
+            <Picker bible={bible} onClose={() => setPicking(false)}
+              onPick={(b, c, v) => { setPicking(false); goTo(b, c, v); }} />
+          )}
           {error && <p>The Bible text didn’t load. Close the app and open it again.</p>}
           {bible && <Listen bible={bible} book={book} chapter={chapter} show={goTo} follow={goToVerse} />}
           <article style={{ fontSize: size }}>
