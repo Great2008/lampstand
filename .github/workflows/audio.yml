@@ -1,0 +1,27 @@
+name: Make audio
+on:
+  workflow_dispatch:
+    inputs:
+      chapters:
+        description: "Chapters to make, separated by semicolons"
+        default: "John 3;Psalms 23;Genesis 1"
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: mkdir -p public && node scripts/fetch-bible.mjs
+      - name: Generate
+        env:
+          PIPER_API_URL: ${{ secrets.PIPER_API_URL }}
+          PIPER_API_KEY: ${{ secrets.PIPER_API_KEY }}
+        run: node scripts/make-audio.mjs "${{ inputs.chapters }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lampstand-audio-test
+          path: out/
