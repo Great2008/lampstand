@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
-import { downloadBook, getManifest, localSrc, remoteUrl, removeBook, type Entry } from "./audioLib";
+import { downloadBook, getManifest, removeBook, type Entry } from "./audioLib";
+import { play, setRate, toggle, usePlayer } from "./player";
 import { useStored, type Bible, type GoTo } from "./store";
 
 type Voice = { voiceURI: string; name: string; lang: string };
@@ -11,24 +12,20 @@ const label = (v: Voice, n: number) => {
   return `${place}${gender ? ` · ${gender[0].toUpperCase()}${gender.slice(1).toLowerCase()}` : ""} ${n}`;
 };
 
-type Props = { bible: Bible; book: number; chapter: number; show: GoTo; follow: (verse: number) => void };
-type Mode = "idle" | "playing" | "paused" | "tts";
+type Props = { book: number; chapter: number };
 
-export default function Listen({ bible, book, chapter, show, follow }: Props) {
-  const [mode, setMode] = useState<Mode>("idle");
-  const [rate, setRate] = useStored("rate", 1);
+export default function Listen({ book, chapter }: Props) {
+  const mode = usePlayer((s) => s.mode);
+  const rate = usePlayer((s) => s.rate);
+  const here = usePlayer((s) => s.book === book && s.chapter === chapter);
   const [voice, setVoice] = useStored("voice", "");
   const [voices, setVoices] = useState<Voice[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [saved, setSaved] = useStored<Record<string, true>>("audioDl", {});
   const [progress, setProgress] = useState("");
   const [note, setNote] = useState("");
-  const run = useRef(0);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const moving = useRef(false);   // we changed chapter ourselves while playing
-  const autoPlay = useRef(false); // start the next recording when the chapter changes
 
-  const here = entries.find((e) => e.chapter === chapter + 1);
+  const hasRecording = entries.some((e) => e.chapter === chapter + 1);
   const bookSaved = entries.length > 0 && entries.every((e) => saved[`${book}.${e.chapter}`]);
   const megabytes = Math.round(entries.reduce((n, e) => n + e.bytes, 0) / 1048576);
 
@@ -38,25 +35,7 @@ export default function Listen({ bible, book, chapter, show, follow }: Props) {
       .catch(() => {});
   }, []);
   useEffect(() => { setEntries([]); getManifest(book).then(setEntries); }, [book]);
-  useEffect(() => { if (audio.current) audio.current.playbackRate = rate; }, [rate]);
 
-  const stop = () => {
-    run.current++;
-    audio.current?.pause();
-    TextToSpeech.stop().catch(() => {});
-    setMode("idle");
-  };
-  useEffect(() => () => { run.current++; audio.current?.pause(); TextToSpeech.stop().catch(() => {}); }, []);
-
-  // Opening another chapter stops playback, unless the player itself moved on
-  useEffect(() => {
-    if (moving.current) {
-      moving.current = false;
-      if (autoPlay.current) { autoPlay.current = false; play(); }
-    } else if (mode !== "idle") stop();
-  }, [book, chapter]);
-
-  const voiceIndex = async () => ((await TextToSpeech.getSupportedVoices()).voices as Voice[]).findIndex((v) => v.voiceURI === voice);
   const choose = async (id: string) => {
     setVoice(id);
     if (mode !== "idle") return;
@@ -65,63 +44,6 @@ export default function Listen({ bible, book, chapter, show, follow }: Props) {
       const i = all.findIndex((v) => v.voiceURI === id);
       await TextToSpeech.speak({ text: "Thy word is a lamp unto my feet.", lang: "en-US", rate, ...(i >= 0 ? { voice: i } : {}) });
     } catch { /* ignore */ }
-  };
-
-  const playRecording = async (e: Entry, id: number) => {
-    const a = (audio.current ??= new Audio());
-    a.src = saved[`${book}.${e.chapter}`] ? await localSrc(book, e.chapter) : remoteUrl(book, e.file);
-    a.playbackRate = rate;
-    let last = 0;
-    a.ontimeupdate = () => {
-      let v = 0;
-      e.starts.forEach((s, i) => { if (a.currentTime >= s) v = i + 1; });
-      if (v && v !== last) { last = v; follow(v); }
-    };
-    a.onended = () => {
-      if (run.current !== id) return;
-      const c = chapter + 1 < bible[book].length ? [book, chapter + 1] : book < 65 ? [book + 1, 0] : null;
-      if (!c) return setMode("idle");
-      moving.current = true; autoPlay.current = true;
-      show(c[0], c[1], 1);
-    };
-    a.onerror = () => { if (run.current === id) { setMode("idle"); setNote("The recording could not play. Check your connection."); } };
-    await a.play();
-  };
-
-  const play = async () => {
-    const id = ++run.current;
-    setNote("");
-    const m = (await getManifest(book)).find((x) => x.chapter === chapter + 1);
-    if (m) {
-      setMode("playing");
-      try { await playRecording(m, id); } catch { setMode("idle"); }
-      return;
-    }
-    // No recording yet: read it with the phone's voice
-    setMode("tts");
-    let b = book, c = chapter;
-    const vi = voice ? await voiceIndex() : -1;
-    try {
-      while (run.current === id) {
-        for (let v = 1; v <= bible[b][c].length; v++) {
-          if (run.current !== id) return;
-          follow(v);
-          await TextToSpeech.speak({ text: bible[b][c][v - 1], lang: "en-US", rate, ...(vi >= 0 ? { voice: vi } : {}) });
-        }
-        if (c + 1 < bible[b].length) c++; else if (b < 65) { b++; c = 0; } else break;
-        moving.current = true;
-        show(b, c, 1);
-        await new Promise((r) => setTimeout(r, 400));
-      }
-    } catch { /* no voice available */ }
-    if (run.current === id) setMode("idle");
-  };
-
-  const toggle = () => {
-    if (mode === "idle") play();
-    else if (mode === "playing") { audio.current?.pause(); setMode("paused"); }
-    else if (mode === "paused") { audio.current?.play(); setMode("playing"); }
-    else stop();
   };
 
   const download = async () => {
@@ -143,13 +65,13 @@ export default function Listen({ bible, book, chapter, show, follow }: Props) {
   return (
     <div>
       <div className="bar">
-        <button aria-pressed={mode !== "idle"} onClick={toggle}>
-          {mode === "playing" ? "❚❚ Pause" : mode === "paused" ? "▶ Resume" : mode === "tts" ? "■ Stop" : "▶ Listen"}
+        <button aria-pressed={here && mode !== "idle"} onClick={() => (here && mode !== "idle" ? toggle() : play(book, chapter, 1))}>
+          {here && mode === "playing" ? "❚❚ Pause" : here && mode === "paused" ? "▶ Resume" : here && mode === "tts" ? "■ Stop" : "▶ Listen"}
         </button>
         <select aria-label="Speed" value={rate} onChange={(e) => setRate(+e.target.value)}>
           {[0.75, 1, 1.25, 1.5].map((r) => <option key={r} value={r}>{r}x</option>)}
         </select>
-        {!here && (
+        {!hasRecording && (
           <select aria-label="Voice" value={voice} onChange={(e) => choose(e.target.value)} style={{ flex: 1, minWidth: 0 }}>
             <option value="">Default voice</option>
             {voices.map((v, i) => <option key={v.voiceURI} value={v.voiceURI}>{label(v, i + 1)}</option>)}

@@ -5,9 +5,9 @@ import { Share } from "@capacitor/share";
 import { BOOKS } from "./books";
 import type { Bible, GoTo, Mark, Marks } from "./store";
 
-type Props = { id: string; text: string; marks: Marks; setMarks: (m: Marks) => void; onClose: () => void; bible: Bible; goTo: GoTo };
+type Props = { id: string; text: string; marks: Marks; setMarks: (m: Marks) => void; onClose: () => void; bible: Bible; goTo: GoTo; onPlay: () => void };
 
-export default function VerseSheet({ id, text, marks, setMarks, onClose, bible, goTo }: Props) {
+export default function VerseSheet({ id, text, marks, setMarks, onClose, bible, goTo, onPlay }: Props) {
   const [refs, setRefs] = useState<number[][] | null>(null);
   const [words, setWords] = useState<Entry[] | null>(null);
   const [meaning, setMeaning] = useState("");
@@ -40,6 +40,7 @@ export default function VerseSheet({ id, text, marks, setMarks, onClose, bible, 
         <button onClick={() => navigator.clipboard.writeText(quote)}>Copy</button>
         <button onClick={() => Share.share({ text: quote }).catch(() => {})}>Share</button>
         <button onClick={() => shareImage(text, `${BOOKS[b]} ${c + 1}:${v}`).catch(() => {})}>Image</button>
+        <button onClick={onPlay}>▶ Play from here</button>
         <button onClick={related}>Related</button>
         <button onClick={lookUp}>Words</button>
       </div>

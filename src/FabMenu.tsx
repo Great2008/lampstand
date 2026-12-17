@@ -62,7 +62,7 @@ const solid = "var(--menu-bg, #173D30)";
 const text = "var(--menu-text, #F3EEDC)";
 const gold = "var(--menu-accent, #C5A15A)";
 
-export default function FabMenu({ active, onSelect }: { active: Screen; onSelect: (s: Screen) => void }) {
+export default function FabMenu({ active, onSelect, lift = false }: { active: Screen; onSelect: (s: Screen) => void; lift?: boolean }) {
   const [open, setOpen] = useState(false);
   const scrolledAway = useHideOnScroll(active);
   const hidden = scrolledAway && !open;
@@ -90,7 +90,7 @@ export default function FabMenu({ active, onSelect }: { active: Screen; onSelect
 
       <div style={{
         position: "fixed", right: 20, zIndex: 50, width: 56, height: 56,
-        bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
+        bottom: `calc(${lift ? "9.5rem" : "1.25rem"} + env(safe-area-inset-bottom, 0px))`,
         transform: hidden ? "translateY(calc(100% + 2rem + env(safe-area-inset-bottom, 0px)))" : "none",
         opacity: hidden ? 0 : 1,
         visibility: hidden ? "hidden" : "visible",

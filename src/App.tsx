@@ -10,6 +10,8 @@ import Maps from "./Maps";
 import Update from "./Update";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
+import PlayerBar from "./PlayerBar";
+import { getState, play as playAudio, setBible, usePlayer } from "./player";
 import Downloads from "./Downloads";
 import Picker from "./Picker";
 import Search from "./Search";
@@ -81,6 +83,23 @@ export default function App() {
     if (bible && (await setDaily(!daily, bible))) setDailyOn(!daily);
   };
 
+  useEffect(() => { if (bible) setBible(bible); }, [bible]);
+  const playing = usePlayer((s) => s.mode !== "idle");
+  useEffect(() => { document.documentElement.dataset.player = playing ? "on" : "off"; }, [playing]);
+
+  // Follow the reading: highlight each verse, and turn the page when a chapter ends
+  const pKey = usePlayer((s) => (s.mode === "idle" ? "idle" : `${s.book}.${s.chapter}.${s.verse}`));
+  const lastChapter = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    if (pKey === "idle") { lastChapter.current = null; return; }
+    const [b, c, v] = pKey.split(".").map(Number);
+    const prev = lastChapter.current;
+    lastChapter.current = [b, c];
+    if (screen !== "bible") return;
+    if (place.book === b && place.chapter === c) goToVerse(v);
+    else if (prev && place.book === prev[0] && place.chapter === prev[1]) goTo(b, c, v);
+  }, [pKey]);
+
   const step = (d: 1 | -1) => {
     if (!bible) return;
     let b = book, c = chapter + d;
@@ -112,7 +131,7 @@ export default function App() {
               onPick={(b, c, v) => { setPicking(false); goTo(b, c, v); }} />
           )}
           {error && <p>The Bible text didn’t load. Close the app and open it again.</p>}
-          {bible && <Listen bible={bible} book={book} chapter={chapter} show={goTo} follow={goToVerse} />}
+          {bible && <Listen book={book} chapter={chapter} />}
           <article style={{ fontSize: size }}>
             {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} onClick={() => setSelected(i + 1)}
               className={[verse === i + 1 || selected === i + 1 ? "picked" : "", marks[`${book}.${chapter}.${i + 1}`]?.hl ? "hl" : ""].join(" ")}><sup>{i + 1}</sup> {v}</p>)}
@@ -123,7 +142,8 @@ export default function App() {
           </nav>
           {selected > 0 && bible && (
             <VerseSheet key={selected} id={`${book}.${chapter}.${selected}`} text={bible[book][chapter][selected - 1]}
-              marks={marks} setMarks={setMarks} bible={bible} goTo={goTo} onClose={() => setSelected(0)} />
+              marks={marks} setMarks={setMarks} bible={bible} goTo={goTo}
+              onPlay={() => { playAudio(book, chapter, selected); setSelected(0); }} onClose={() => setSelected(0)} />
           )}
         </>
       )}
@@ -167,7 +187,8 @@ export default function App() {
       {screen === "saved" && bible && <Saved bible={bible} marks={marks} goTo={goTo} />}
       {screen === "plans" && bible && <Plans bible={bible} goTo={goTo} />}
 
-      <FabMenu active={screen} onSelect={setScreen} />
+      <PlayerBar open={() => { const p = getState(); goTo(p.book, p.chapter, p.verse); }} />
+      <FabMenu active={screen} onSelect={setScreen} lift={playing} />
     </main>
     </>
   );
