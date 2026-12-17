@@ -11,7 +11,7 @@ import Update from "./Update";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
 import PlayerBar from "./PlayerBar";
-import { getState, play as playAudio, setBible, usePlayer } from "./player";
+import { getState, play as playAudio, setBible as setPlayerBible, usePlayer } from "./player";
 import Downloads from "./Downloads";
 import Picker from "./Picker";
 import Search from "./Search";
@@ -83,7 +83,7 @@ export default function App() {
     if (bible && (await setDaily(!daily, bible))) setDailyOn(!daily);
   };
 
-  useEffect(() => { if (bible) setBible(bible); }, [bible]);
+  useEffect(() => { if (bible) setPlayerBible(bible); }, [bible]);
   const playing = usePlayer((s) => s.mode !== "idle");
   useEffect(() => { document.documentElement.dataset.player = playing ? "on" : "off"; }, [playing]);
 
