@@ -2,7 +2,7 @@
 
 **Your Bible. Your Study. Your Spiritual Growth.**
 
-Lampstand is a Bible reading and study companion built to help people engage with Scripture, develop consistent devotional habits, and keep useful study tools in one place. It brings Bible reading, study resources, hymns, personal notes, prayer journaling, and learning activities together in a mobile-friendly application.
+Lampstand is a Bible reading and digital worship companion built to help people engage with Scripture, develop consistent devotional habits, and keep useful study tools in one place. It brings Bible reading, audio Scripture, study resources, hymns, personal notes, prayer journaling, devotional content, and learning activities together in a mobile-friendly application.
 
 The project is developed for the Christian Church of God Mission (CCG WORLD) community and the wider Christian community.
 
@@ -10,34 +10,56 @@ The project is developed for the Christian Church of God Mission (CCG WORLD) com
 
 ## About the project
 
-Lampstand is designed around accessible, practical Bible study. Its core reading and personal study experience is intended to remain useful even when an internet connection is unavailable. Personal study information is stored on the device in the current implementation; users should therefore make regular backups before changing or reinstalling the app.
+Lampstand combines everyday Bible reading with practical tools for personal study and worship. The KJV Bible text is included in the built application, so Bible reading does not require a live Bible-text service. Some other content and services—such as devotional updates, audio catalogues, and initial data preparation during builds—use internet access.
+
+Personal study information is stored on the device in the current implementation. Use the built-in backup feature regularly and keep backup files somewhere safe, especially before reinstalling the app or clearing its data.
 
 ## Features
 
-### Bible reading and study
-- King James Version (KJV) Bible reading.
-- Search for passages and Bible text.
-- Bible cross-references to explore related passages.
-- Easton's Bible Dictionary for looking up biblical terms and topics.
-- Adjustable reading appearance, including text sizing, themes, and colour options.
-- Verse highlights, bookmarks, and personal notes.
-- Shareable Bible verse images.
+### Bible reading and personal study
+- Complete 66-book King James Version (KJV) Bible.
+- Search Bible text and jump directly to references such as John 3:16.
+- Verse selection with highlights, bookmarks, and personal notes.
+- Saved verses and notes in one place.
+- Bible cross-references for exploring related passages.
+- Easton's Bible Dictionary for biblical terms and topics.
+- Adjustable text size, system/light/dark themes, and selectable colour palettes.
+
+### Audio Bible
+- Listen to available recorded Bible chapters.
+- Automatic text-to-speech fallback when a chapter recording is unavailable.
+- Playback speed controls and voice selection for text-to-speech.
+- Playback controls that integrate with the device's media notification and lock-screen controls.
+- Download available chapter recordings for offline listening, with controls to manage saved audio.
+
+### Bible maps
+Explore interactive study maps covering key journeys and events, including:
+- Abraham's journey.
+- The Exodus.
+- Joshua's conquest.
+- Jesus' ministry.
+- Paul's first, second, and third missionary journeys.
+- Paul's journey to Rome.
+
+Map coordinates are approximate and intended for Bible study, not turn-by-turn navigation.
 
 ### Devotional life
-- Daily Bible verse and notifications.
-- Bible reading plans and progress tracking.
-- Personal prayer journal and prayer reminders.
+- Daily devotional content, with the ability to check for new entries.
+- Daily devotional notifications and reminders.
+- Bible reading plans, including the whole Bible in a year, the New Testament in 90 days, and the Gospels in 30 days.
+- Personal prayer journal, answered-prayer tracking, and daily prayer reminders.
 
 ### Hymns and learning
-- CCG hymn collection with favourites.
-- Bible quizzes to review and strengthen biblical knowledge.
+- Searchable hymn collection with favourites.
+- Bible quizzes with Easy, Medium, and Hard levels.
+- Quiz topics covering the Old Testament, the life of Jesus, and the early Church.
+- Saved best scores for each topic and difficulty.
 
-### Personalisation and data
-- Light and dark appearance options and selectable colour palettes.
-- Local storage for personal notes and devotional information.
-- Backup and restore tools for supported personal data.
-
-Feature availability may vary by app version. Check the release notes for the exact contents of each release.
+### Backup and privacy
+- Export supported personal information—including prayers, notes, highlights, and favourites—to a backup file.
+- Restore personal information from a Lampstand backup.
+- Personal study data is stored locally on the device in the current implementation.
+- The current version does not provide user-account-based cloud synchronisation.
 
 ## Screenshots
 
@@ -49,7 +71,9 @@ Screenshots will be added here as the app's interface evolves.
 
 For the latest published Android build, visit the [GitHub Releases](https://github.com/Great2008/lampstand/releases) page and download the APK attached to the latest release.
 
-Only install APKs from the official project repository. Android may ask you to approve installation from your browser or file manager.
+The official website is [lampstand.ccgworld.org](https://lampstand.ccgworld.org).
+
+Only install APKs from the official project repository or official website. Android may ask you to approve installation from your browser or file manager.
 
 ### Run the project locally
 
@@ -74,7 +98,7 @@ npm install
 npm run build
 ```
 
-The build script prepares the Bible and study data before running the Vite production build.
+The build script prepares the KJV Bible and study datasets before running the Vite production build. An internet connection is required for these data-preparation steps.
 
 ### Android project
 
@@ -89,18 +113,23 @@ You can then build and test the Android app using Android Studio or the project'
 
 ## Releases and versioning
 
-The app version is maintained in `package.json`. Published APKs and version-specific notes are available from [Releases](https://github.com/Great2008/lampstand/releases).
+The app version is maintained in `package.json`. The current project version on the `main` branch is **1.10.0**.
+
+Published APKs and version-specific notes are available from [GitHub Releases](https://github.com/Great2008/lampstand/releases). The app can check GitHub Releases for a newer version and direct users to the official website to update.
 
 For each release, review the release notes and verify the APK before distributing it. The repository's GitHub Actions workflow automates the Android build and includes APK validation steps.
 
 ## Privacy and data
 
-- Personal notes, bookmarks, highlights, prayer entries, and other study activity are stored locally in the current app implementation.
+- Bible reading data is packaged with the application.
+- Personal notes, bookmarks, highlights, prayer entries, reading-plan progress, preferences, and other study activity are stored locally in the current app implementation.
 - The current version does not provide user-account-based cloud synchronisation.
-- Uninstalling the app or clearing its application data can remove locally stored information. Export a backup first and keep it somewhere safe.
+- Uninstalling the app or clearing its application data can remove locally stored information. Create a backup first and keep it somewhere safe.
+- Audio downloads are stored on the device and can use additional storage space.
+- Devotional updates and audio catalogues may require an internet connection.
 - Bible and study datasets are prepared as part of the build process. Refer to the relevant dataset sources and their licences before redistributing or modifying that content.
 
-Please do not enter information into the app that you would not want stored on your device.
+Please do not enter information into the app that you would not want stored on your device. Keep backup files private.
 
 ## Contributing and feedback
 
@@ -119,9 +148,11 @@ Lampstand brings together open-source application technologies and Bible or stud
 ## Project
 
 - **Name:** Lampstand
+- **Current version:** 1.10.0
 - **Repository:** [Great2008/lampstand](https://github.com/Great2008/lampstand)
+- **Official website:** [lampstand.ccgworld.org](https://lampstand.ccgworld.org)
 - **Platform:** Android (Capacitor) and web development build
-- **Current project version:** 1.2.2
+- **Framework:** React, TypeScript, and Vite
 
 ---
 
