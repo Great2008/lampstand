@@ -132,7 +132,7 @@ export default function Listen({ bible, book, chapter, show, follow }: Props) {
         done++; setProgress(`${done} of ${entries.length}`);
         setSaved((s) => ({ ...s, [`${book}.${c}`]: true }));
       });
-    } catch { setNote("The download stopped. Check your connection and try again."); }
+    } catch (e) { setNote(`The download stopped (${(e as Error).message}). Check your connection and try again.`); }
     setProgress("");
   };
   const remove = async () => {

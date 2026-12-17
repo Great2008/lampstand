@@ -67,3 +67,7 @@ input[type="time"], .file { display: inline-block; margin-right: 8px; padding: 1
 .picker-top strong { flex: 1; font: 600 17px Poppins, sans-serif; }
 .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
 .grid button { padding: 14px 0; }
+.row.dl { display: flex; align-items: center; gap: 12px; text-align: left; }
+.row.dl input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.dl-bar { position: sticky; bottom: calc(80px + env(safe-area-inset-bottom)); margin-top: 16px; padding: 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg); }
+label.row.dl { border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 8px 0; background: var(--bg); }

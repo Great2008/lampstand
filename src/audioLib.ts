@@ -32,13 +32,23 @@ export async function localSrc(b: number, c: number) {
   return Capacitor.convertFileSrc(r.uri);
 }
 
-// Saves a whole book, three chapters at a time
-export async function downloadBook(b: number, entries: Entry[], onChapter: (chapter: number) => void) {
+// Saves a whole book, three chapters at a time. Uses the same download route that loads the book lists.
+export async function downloadBook(b: number, entries: Entry[], onChapter: (chapter: number) => void, stopped: () => boolean = () => false) {
   let next = 0;
+  const one = async (e: Entry) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const r = await CapacitorHttp.get({ url: remoteUrl(b, e.file), responseType: "blob" });
+        if (r.status !== 200 || typeof r.data !== "string") throw new Error(`server answered ${r.status}`);
+        await Filesystem.writeFile({ path: localPath(b, e.chapter), data: r.data, directory: Directory.Data, recursive: true });
+        return;
+      } catch (err) { if (attempt === 3) throw err; }
+    }
+  };
   await Promise.all(Array.from({ length: 3 }, async () => {
-    while (next < entries.length) {
+    while (next < entries.length && !stopped()) {
       const e = entries[next++];
-      await Filesystem.downloadFile({ url: remoteUrl(b, e.file), path: localPath(b, e.chapter), directory: Directory.Data, recursive: true });
+      await one(e);
       onChapter(e.chapter);
     }
   }));

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "devotional" | "maps" | "prayer" | "quiz" | "settings";
+export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "devotional" | "maps" | "downloads" | "prayer" | "quiz" | "settings";
 
 const I = (d: ReactNode) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -18,12 +18,13 @@ const ALL: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "maps", label: "Maps", icon: I(<><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" /><path d="M9 4v14M15 6v14" /></>) },
   { id: "prayer", label: "Prayer", icon: I(<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" />) },
   { id: "quiz", label: "Quiz", icon: I(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></>) },
+  { id: "downloads", label: "Audio", icon: I(<><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
 ];
 
 const find = (id: Screen) => ALL.find((i) => i.id === id)!;
 const GROUPS = [
-  { key: "read", label: "Read", icon: find("bible").icon, items: ["bible", "search", "saved", "plans"] as Screen[] },
+  { key: "read", label: "Read", icon: find("bible").icon, items: ["bible", "downloads", "search", "saved", "plans"] as Screen[] },
   { key: "study", label: "Study", icon: find("dictionary").icon, items: ["dictionary", "maps", "quiz"] as Screen[] },
   { key: "worship", label: "Worship", icon: find("hymns").icon, items: ["hymns", "devotional", "prayer"] as Screen[] },
 ];

@@ -10,6 +10,7 @@ import Maps from "./Maps";
 import Update from "./Update";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
+import Downloads from "./Downloads";
 import Picker from "./Picker";
 import Search from "./Search";
 import Saved from "./Saved";
@@ -157,6 +158,7 @@ export default function App() {
 
       {screen === "dictionary" && <Dictionary size={size} />}
       {screen === "devotional" && bible && <Devotional bible={bible} goTo={goTo} size={size} />}
+      {screen === "downloads" && <Downloads />}
       {screen === "maps" && <Maps goTo={goTo} />}
       {screen === "prayer" && <Journal />}
       {screen === "quiz" && <Quiz />}
