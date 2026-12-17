@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
+import { MediaSession } from "@capgo/capacitor-media-session";
+import { BOOKS } from "./books";
 import { getManifest, localSrc, remoteUrl, type Entry } from "./audioLib";
 import type { Bible } from "./store";
 
@@ -118,3 +120,33 @@ export function setRate(rate: number) {
   if (audio) audio.playbackRate = rate;
   set({ rate });
 }
+
+// Media notification (status bar and lock screen) that mirrors the player
+const quiet = (p: Promise<unknown>) => { p.catch(() => {}); };
+const onAction = (action: "play" | "pause" | "stop" | "previoustrack" | "nexttrack", run: () => void) =>
+  quiet(MediaSession.setActionHandler({ action }, run));
+
+onAction("play", () => resume());
+// The phone's voice can't pause mid-verse, so pause stops it
+onAction("pause", () => { if (state.mode === "tts") stop(); else pause(); });
+onAction("stop", () => stop());
+onAction("previoustrack", () => prevVerse());
+onAction("nexttrack", () => nextVerse());
+
+let shownTitle = "";
+let shownStatus = "none";
+listeners.add(() => {
+  const { mode, book, chapter, verse, recorded, time, duration, rate } = state;
+  const status = mode === "idle" ? "none" : mode === "paused" ? "paused" : "playing";
+  const title = `${BOOKS[book]} ${chapter + 1}:${verse}`;
+  if (status !== "none" && title !== shownTitle) {
+    shownTitle = title;
+    quiet(MediaSession.setMetadata({ title, artist: "Lampstand", album: "King James Version" }));
+  }
+  if (status !== shownStatus) {
+    shownStatus = status;
+    quiet(MediaSession.setPlaybackState({ playbackState: status }));
+  }
+  if (status !== "none" && recorded && duration > 0)
+    quiet(MediaSession.setPositionState({ duration, position: Math.min(time, duration), playbackRate: rate }));
+});
