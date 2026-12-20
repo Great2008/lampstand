@@ -8,6 +8,7 @@ import Quiz from "./Quiz";
 import Devotional from "./Devotional";
 import Maps from "./Maps";
 import Update from "./Update";
+import BugReport from "./BugReport";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
 import PlayerBar from "./PlayerBar";
@@ -172,6 +173,7 @@ export default function App() {
           <p style={{ fontSize: size }}>Thy word is a lamp unto my feet.</p>
           <h2>Daily verse at 6:00 am</h2>
           <button aria-pressed={daily} onClick={toggleDaily}>{daily ? "On" : "Off"}</button>
+          <BugReport />
           <p><small>Lampstand version {__APP_VERSION__}</small></p>
         </section>
       )}

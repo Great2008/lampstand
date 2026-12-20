@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
+import { logError } from "./bugLog";
 import { MediaSession } from "@capgo/capacitor-media-session";
 import { BOOKS } from "./books";
 import { getManifest, localSrc, remoteUrl, type Entry } from "./audioLib";
@@ -61,8 +62,8 @@ async function playRecording(book: number, m: Entry, verse: number, id: number) 
     const next = after(state.book, state.chapter);
     if (next) play(next[0], next[1], 1); else set({ mode: "idle" });
   };
-  a.onerror = () => { if (id === run) set({ mode: "idle" }); };
-  try { await a.play(); } catch { if (id === run) set({ mode: "idle" }); }
+  a.onerror = () => { logError("audio", "Audio failed to load", a.src.split("/").pop()); if (id === run) set({ mode: "idle" }); };
+  try { await a.play(); } catch (e) { logError("audio", e); if (id === run) set({ mode: "idle" }); }
 }
 
 // No recording for this chapter yet: read it with the phone's voice
@@ -84,7 +85,7 @@ async function playVoice(book: number, chapter: number, verse: number, id: numbe
       if (!next) break;
       [b, c] = next;
     }
-  } catch { /* no voice available */ }
+  } catch (e) { logError("tts", e); }
   if (run === id) set({ mode: "idle" });
 }
 
@@ -122,7 +123,7 @@ export function setRate(rate: number) {
 }
 
 // Media notification (status bar and lock screen) that mirrors the player
-const quiet = (p: Promise<unknown>) => { p.catch(() => {}); };
+const quiet = (p: Promise<unknown>) => { p.catch((e) => logError("media-session", e)); };
 const onAction = (action: "play" | "pause" | "stop" | "previoustrack" | "nexttrack", run: () => void) =>
   quiet(MediaSession.setActionHandler({ action }, run));
 
