@@ -135,10 +135,12 @@ onAction("nexttrack", () => nextVerse());
 
 let shownTitle = "";
 let shownStatus = "none";
+let shownSecond = -1;
 listeners.add(() => {
   const { mode, book, chapter, verse, recorded, time, duration, rate } = state;
   const status = mode === "idle" ? "none" : mode === "paused" ? "paused" : "playing";
   const title = `${BOOKS[book]} ${chapter + 1}:${verse}`;
+  if (status === "none") shownTitle = "";
   if (status !== "none" && title !== shownTitle) {
     shownTitle = title;
     quiet(MediaSession.setMetadata({ title, artist: "Lampstand", album: "King James Version" }));
@@ -147,6 +149,8 @@ listeners.add(() => {
     shownStatus = status;
     quiet(MediaSession.setPlaybackState({ playbackState: status }));
   }
-  if (status !== "none" && recorded && duration > 0)
+  if (status !== "none" && recorded && duration > 0 && Math.floor(time) !== shownSecond) {
+    shownSecond = Math.floor(time);
     quiet(MediaSession.setPositionState({ duration, position: Math.min(time, duration), playbackRate: rate }));
+  }
 });

@@ -29,6 +29,11 @@ jobs:
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#173D30' --iconBackgroundColorDark '#173D30' --splashBackgroundColor '#173D30' --splashBackgroundColorDark '#112D23'
       - name: Allow exact reminders
         run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Allow media notification
+        run: |
+          for P in FOREGROUND_SERVICE FOREGROUND_SERVICE_MEDIA_PLAYBACK POST_NOTIFICATIONS WAKE_LOCK; do
+            grep -q "android.permission.$P\"" android/app/src/main/AndroidManifest.xml || sed -i "s#</manifest>#<uses-permission android:name=\"android.permission.$P\" /></manifest>#" android/app/src/main/AndroidManifest.xml
+          done
       - name: Notification icon
         run: |
           mkdir -p android/app/src/main/res/drawable
