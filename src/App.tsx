@@ -7,7 +7,6 @@ import Journal from "./Journal";
 import Quiz from "./Quiz";
 import Devotional from "./Devotional";
 import Maps from "./Maps";
-import Update from "./Update";
 import BugReport from "./BugReport";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
@@ -119,7 +118,6 @@ export default function App() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
     </div>
-    <Update />
     <main>
       {screen === "bible" && (
         <>
