@@ -43,3 +43,5 @@
 .ask-composer button { width:42px; height:42px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; }
 .ask-send { background:var(--menu-bg)!important; color:var(--menu-text)!important; font-size:22px!important; }
 .ask-send:disabled { opacity:.35; }
+
+.ask-speak { display:block; margin:6px 0 0!important; padding:5px 9px!important; font-size:11px!important; border:0!important; opacity:.75; background:transparent; color:var(--fg); }
