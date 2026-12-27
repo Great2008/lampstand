@@ -23,6 +23,7 @@ import { setDaily } from "./daily";
 import { askExactTiming } from "./exact";
 import { PALETTES, swatch, applyPalette } from "./palettes";
 import FabMenu, { type Screen } from "./FabMenu";
+import AskLamp from "./AskLamp";
 
 
 type Theme = "system" | "light" | "dark";
@@ -149,6 +150,8 @@ export default function App() {
         </>
       )}
 
+      {screen === "ask-lamp" && bible && <AskLamp bible={bible} goTo={goTo} onNavigate={setScreen} onClose={() => setScreen("bible")} />}
+
       {screen === "settings" && (
         <section>
           <h1>Settings</h1>
@@ -190,7 +193,7 @@ export default function App() {
       {screen === "plans" && bible && <Plans bible={bible} goTo={goTo} />}
 
       <PlayerBar open={() => { const p = getState(); goTo(p.book, p.chapter, p.verse); }} />
-      <FabMenu active={screen} onSelect={setScreen} lift={playing} />
+      <FabMenu active={screen} onSelect={setScreen} onAskLamp={() => setScreen("ask-lamp")} lift={playing} />
     </main>
     </>
   );
