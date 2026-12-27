@@ -43,6 +43,17 @@ jobs:
           mkdir -p android/app/src/main/res/drawable
           cp assets/ic_stat_lamp.xml android/app/src/main/res/drawable/
       - run: npx cap sync android
+      - name: Bundle Vosk small US English model
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/vosk-model" android/models/src/main/assets/model-en-us
+          curl -fL --retry 4 --retry-delay 2 \
+            https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip \
+            -o "$RUNNER_TEMP/vosk-model/model.zip"
+          unzip -q "$RUNNER_TEMP/vosk-model/model.zip" -d "$RUNNER_TEMP/vosk-model"
+          cp -R "$RUNNER_TEMP/vosk-model/vosk-model-small-en-us-0.15/." android/models/src/main/assets/model-en-us/
+          test -s android/models/src/main/assets/model-en-us/am/final.mdl
+          echo "Bundled Vosk US English model assets."
       - name: Install offline-only speech recognition
         run: node scripts/setup-offline-speech.mjs
 
