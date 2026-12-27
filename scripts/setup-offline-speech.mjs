@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 const config = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 const packagePath = config.appId;
@@ -72,7 +72,6 @@ public class OfflineSpeechPlugin extends Plugin implements RecognitionListener {
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
-            intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
             intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
@@ -159,8 +158,8 @@ if (!xml.includes('android.permission.RECORD_AUDIO')) {
 const main = join("android/app/src/main/java", ...packagePath.split("."), "MainActivity.java");
 let activity = await readFile(main, "utf8");
 if (!activity.includes("OfflineSpeechPlugin")) {
-  activity = activity.replace(/import com\\.getcapacitor\\.BridgeActivity;/, "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;\nimport " + packagePath + ".OfflineSpeechPlugin;");
-  activity = activity.replace(/public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}/, "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(OfflineSpeechPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}");
+  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;");
+  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(OfflineSpeechPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }");
   if (!activity.includes("OfflineSpeechPlugin")) throw new Error("Could not register OfflineSpeechPlugin in MainActivity");
   await writeFile(main, activity, "utf8");
 }
