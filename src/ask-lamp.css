@@ -43,5 +43,7 @@
 .ask-composer input { flex:1; min-width:0; margin:0; border-radius:24px; padding:13px 15px; font-size:12px; }
 .ask-composer button { width:42px; height:42px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; }
 .ask-mic { background:var(--bg); font-size:17px!important; }
+.ask-mic.is-listening { background:var(--accent); color:var(--bg); animation:ask-mic-pulse 1.2s ease-in-out infinite; }
+@keyframes ask-mic-pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 20%,transparent); } }
 .ask-send { background:var(--menu-bg)!important; color:var(--menu-text)!important; font-size:22px!important; }
 .ask-send:disabled { opacity:.35; }
