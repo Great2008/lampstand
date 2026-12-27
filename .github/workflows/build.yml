@@ -43,6 +43,8 @@ jobs:
           mkdir -p android/app/src/main/res/drawable
           cp assets/ic_stat_lamp.xml android/app/src/main/res/drawable/
       - run: npx cap sync android
+      - name: Install offline-only speech recognition
+        run: node scripts/setup-offline-speech.mjs
 
       - name: Set version
         run: |
