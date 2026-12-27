@@ -196,7 +196,7 @@ await writeFile(javaFile, java, "utf8");
 const manifest = "android/app/src/main/AndroidManifest.xml";
 let xml = await readFile(manifest, "utf8");
 if (!xml.includes('android.permission.RECORD_AUDIO')) {
-  xml = xml.replace("</manifest>", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n</manifest>');
+  xml = xml.replace("</manifest>", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>');
   await writeFile(manifest, xml, "utf8");
 }
 
@@ -204,13 +204,13 @@ if (!xml.includes('android.permission.RECORD_AUDIO')) {
 const appGradle = "android/app/build.gradle";
 let appBuild = await readFile(appGradle, "utf8");
 if (!appBuild.includes("com.alphacephei:vosk-android")) {
-  appBuild = appBuild.replace(/dependencies\\s*\\{/, "dependencies {\\n    implementation 'com.alphacephei:vosk-android:0.3.75@aar'\\n    implementation 'net.java.dev.jna:jna:5.18.1@aar'");
+  appBuild = appBuild.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.alphacephei:vosk-android:0.3.75@aar'\n    implementation 'net.java.dev.jna:jna:5.18.1@aar'");
   await writeFile(appGradle, appBuild, "utf8");
 }
 const settingsPath = "android/settings.gradle";
 let settings = await readFile(settingsPath, "utf8");
 if (!settings.includes("include ':models'")) {
-  settings += "\\ninclude ':models'\\n";
+  settings += "\ninclude ':models'\n";
   await writeFile(settingsPath, settings, "utf8");
 }
 await mkdir("android/models", { recursive: true });
@@ -237,8 +237,8 @@ preBuild.dependsOn(genUUID)
 const main = join("android/app/src/main/java", ...packagePath.split("."), "MainActivity.java");
 let activity = await readFile(main, "utf8");
 if (!activity.includes("OfflineSpeechPlugin")) {
-  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;");
-  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(OfflineSpeechPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }");
+  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;");
+  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(OfflineSpeechPlugin.class);\n        super.onCreate(savedInstanceState);\n    }");
   if (!activity.includes("OfflineSpeechPlugin")) throw new Error("Could not register OfflineSpeechPlugin in MainActivity");
   await writeFile(main, activity, "utf8");
 }
