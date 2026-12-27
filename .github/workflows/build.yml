@@ -2,6 +2,10 @@ name: Build APK
 permissions:
   contents: write
 
+concurrency:
+  group: lampstand-build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, feature/ask-lamp]
