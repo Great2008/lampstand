@@ -30,10 +30,17 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 
 ## Important limitations for the next milestones
 
-- Offline speech-to-text is not yet integrated. Do not substitute the browser's network-dependent speech recognition service.
+- Offline speech-to-text uses the Vosk Android SDK with the bundled `vosk-model-small-en-us-0.15` model. The model is unpacked into app-private storage on first use; recognition runs on-device and has no online fallback.
 - Offline AI generation is not yet integrated. Current answers are retrieval-based and cite passages from the installed KJV.
 - The online consent UI is a placeholder in this milestone; it deliberately sends no data.
 - Device text-to-speech uses the Android system voice. Users may need to download an English voice in Android settings for offline playback.
+
+## Offline voice model
+
+- Vosk Android SDK `com.alphacephei:vosk-android:0.3.75` is added during the Android test build.
+- The small US English model (`vosk-model-small-en-us-0.15`) is downloaded by GitHub Actions and bundled into the test APK; it is not downloaded by the app at runtime.
+- The model is approximately 40 MB before extraction. First use copies it into app-private storage. The app does not call Android's online speech recognizer and does not upload microphone audio.
+- US English training does not guarantee good recognition of Nigerian accents. Device testing is required before treating voice input as reliable.
 
 ## Manual test checklist
 
