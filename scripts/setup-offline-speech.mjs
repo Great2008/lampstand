@@ -11,13 +11,7 @@ await mkdir(javaDir, { recursive: true });
 const java = `package ${packagePath};
 
 import android.Manifest;
-import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
-import android.speech.RecognitionListener;
-import android.speech.RecognizerIntent;
-import android.speech.SpeechRecognizer;
-
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -25,123 +19,174 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
-
-import java.util.ArrayList;
+import org.json.JSONObject;
+import org.vosk.Model;
+import org.vosk.Recognizer;
+import org.vosk.android.SpeechService;
+import org.vosk.android.StorageService;
 
 @CapacitorPlugin(
     name = "OfflineSpeech",
     permissions = { @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }) }
 )
-public class OfflineSpeechPlugin extends Plugin implements RecognitionListener {
-    private SpeechRecognizer recognizer;
+public class OfflineSpeechPlugin extends Plugin {
+    private Model model;
+    private SpeechService speechService;
     private PluginCall pendingCall;
+    private boolean loadingModel = false;
 
     @PluginMethod
     public void startListening(PluginCall call) {
-        if (Build.VERSION.SDK_INT < 33) {
-            call.reject("Offline speech recognition requires Android 13 or later on this device. No online recognizer will be used.");
-            return;
-        }
-        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
-            call.reject("This device does not currently have an offline English speech recognition service installed. Ask Lamp has not connected to the internet.");
-            return;
-        }
         if (!getPermissionState("microphone").equals(com.getcapacitor.PermissionState.GRANTED)) {
             requestPermissionForAlias("microphone", call, "microphonePermsCallback");
             return;
         }
-        beginRecognition(call);
+        startWithModel(call);
     }
 
     @PermissionCallback
     private void microphonePermsCallback(PluginCall call) {
         if (getPermissionState("microphone").equals(com.getcapacitor.PermissionState.GRANTED)) {
-            beginRecognition(call);
+            startWithModel(call);
         } else {
-            call.reject("Microphone permission was not granted. No audio was recorded.");
+            call.reject("Microphone permission was not granted. No audio was recorded or sent online.");
         }
     }
 
-    private void beginRecognition(PluginCall call) {
+    private void startWithModel(PluginCall call) {
+        if (pendingCall != null) {
+            call.reject("Offline speech recognition is already running.");
+            return;
+        }
+        pendingCall = call;
+        if (model != null) {
+            beginRecognition();
+            return;
+        }
+        if (loadingModel) return;
+        loadingModel = true;
+        notifyListeners("speechState", state("Preparing the offline English model…"));
+        StorageService.unpack(getContext(), "model-en-us", "ask-lamp-model",
+            loaded -> {
+                loadingModel = false;
+                model = loaded;
+                if (pendingCall != null) beginRecognition();
+            },
+            error -> {
+                loadingModel = false;
+                fail("Could not prepare the bundled offline English model: " + error.getMessage());
+            });
+    }
+
+    private void beginRecognition() {
         try {
-            if (recognizer != null) recognizer.destroy();
-            pendingCall = call;
-            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
-            recognizer.setRecognitionListener(this);
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
-            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-            recognizer.startListening(intent);
+            Recognizer recognizer = new Recognizer(model, 16000.0f);
+            speechService = new SpeechService(recognizer, 16000.0f);
+            notifyListeners("speechState", state("Listening offline…"));
+            speechService.startListening(new org.vosk.android.RecognitionListener() {
+                @Override public void onPartialResult(String hypothesis) {
+                    try {
+                        String text = new JSONObject(hypothesis).optString("partial", "");
+                        JSObject data = new JSObject();
+                        data.put("text", text);
+                        notifyListeners("partialResult", data);
+                    } catch (Exception ignored) {}
+                }
+                @Override public void onResult(String hypothesis) {
+                    try {
+                        String text = new JSONObject(hypothesis).optString("text", "");
+                        if (!text.isEmpty()) {
+                            JSObject data = new JSObject();
+                            data.put("text", text);
+                            notifyListeners("partialResult", data);
+                        }
+                    } catch (Exception ignored) {}
+                }
+                @Override public void onFinalResult(String hypothesis) { complete(hypothesis); }
+                @Override public void onError(Exception error) { fail("Offline speech recognition failed: " + error.getMessage() + ". Your audio was not sent online."); }
+                @Override public void onTimeout() {
+                    if (pendingCall != null) {
+                        try { complete(speechService == null ? "{}" : "{}"); }
+                        catch (Exception ignored) { fail("No speech was recognised. Please try again."); }
+                    }
+                }
+            }, 15000);
         } catch (Exception error) {
+            fail("Could not start offline speech recognition: " + error.getMessage());
+        }
+    }
+
+    private void complete(String hypothesis) {
+        if (pendingCall == null) return;
+        try {
+            String text = new JSONObject(hypothesis).optString("text", "").trim();
+            if (text.isEmpty()) {
+                fail("No speech was recognised. Please try again.");
+                return;
+            }
+            PluginCall call = pendingCall;
             pendingCall = null;
-            call.reject("Could not start the on-device speech recognizer: " + error.getMessage());
+            JSObject result = new JSObject();
+            result.put("text", text);
+            result.put("alternatives", new org.json.JSONArray().put(text));
+            call.resolve(result);
+            notifyListeners("speechState", state("Speech recognised offline."));
+        } catch (Exception error) {
+            fail("Could not read the offline recognition result: " + error.getMessage());
+        } finally {
+            shutdownSpeech();
         }
     }
 
     @PluginMethod
     public void stopListening(PluginCall call) {
-        if (recognizer != null) recognizer.stopListening();
+        if (speechService != null) speechService.stop();
         call.resolve();
     }
 
     @PluginMethod
     public void cancelListening(PluginCall call) {
-        if (recognizer != null) recognizer.cancel();
+        if (speechService != null) speechService.cancel();
         if (pendingCall != null) {
-            pendingCall.reject("Speech input cancelled.");
+            PluginCall pending = pendingCall;
             pendingCall = null;
+            pending.reject("Speech input cancelled. No audio was sent online.");
         }
+        shutdownSpeech();
         call.resolve();
     }
 
-    @Override public void onReadyForSpeech(Bundle params) { notifyListeners("speechState", state("Listening…")); }
-    @Override public void onBeginningOfSpeech() { notifyListeners("speechState", state("Hearing you…")); }
-    @Override public void onRmsChanged(float rmsdB) {}
-    @Override public void onBufferReceived(byte[] buffer) {}
-    @Override public void onEndOfSpeech() { notifyListeners("speechState", state("Processing offline…")); }
-    @Override public void onError(int error) {
+    private void fail(String message) {
         if (pendingCall != null) {
             PluginCall call = pendingCall;
             pendingCall = null;
-            call.reject("Offline speech recognition failed (code " + error + "). Your audio was not sent online.");
+            call.reject(message);
         }
-        cleanup();
+        notifyListeners("speechState", state("Offline voice input unavailable."));
+        shutdownSpeech();
     }
-    @Override public void onResults(Bundle results) {
-        ArrayList<String> matches = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        if (pendingCall != null) {
-            PluginCall call = pendingCall;
-            pendingCall = null;
-            if (matches == null || matches.isEmpty()) call.reject("No speech was recognised. Try again.");
-            else {
-                JSObject result = new JSObject();
-                result.put("text", matches.get(0));
-                result.put("alternatives", new org.json.JSONArray(matches));
-                call.resolve(result);
-            }
-        }
-        cleanup();
+
+    private JSObject state(String message) {
+        JSObject data = new JSObject();
+        data.put("message", message);
+        return data;
     }
-    @Override public void onPartialResults(Bundle results) {
-        ArrayList<String> matches = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        if (matches != null && !matches.isEmpty()) {
-            JSObject data = new JSObject();
-            data.put("text", matches.get(0));
-            notifyListeners("partialResult", data);
+
+    private void shutdownSpeech() {
+        if (speechService != null) {
+            try { speechService.stop(); } catch (Exception ignored) {}
+            try { speechService.shutdown(); } catch (Exception ignored) {}
+            speechService = null;
         }
     }
-    @Override public void onEvent(int eventType, Bundle params) {}
-    private JSObject state(String value) { JSObject data = new JSObject(); data.put("message", value); return data; }
-    private void cleanup() {
-        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
-    }
+
     @Override protected void handleOnDestroy() {
-        if (pendingCall != null) { pendingCall.reject("Ask Lamp closed."); pendingCall = null; }
-        cleanup();
+        if (pendingCall != null) {
+            pendingCall.reject("Ask Lamp closed. No audio was sent online.");
+            pendingCall = null;
+        }
+        shutdownSpeech();
+        if (model != null) { model.close(); model = null; }
         super.handleOnDestroy();
     }
 }
@@ -151,16 +196,50 @@ await writeFile(javaFile, java, "utf8");
 const manifest = "android/app/src/main/AndroidManifest.xml";
 let xml = await readFile(manifest, "utf8");
 if (!xml.includes('android.permission.RECORD_AUDIO')) {
-  xml = xml.replace("</manifest>", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>');
+  xml = xml.replace("</manifest>", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n</manifest>');
   await writeFile(manifest, xml, "utf8");
 }
+
+// Add Vosk's Android SDK and the bundled model assets module to the generated Capacitor project.
+const appGradle = "android/app/build.gradle";
+let appBuild = await readFile(appGradle, "utf8");
+if (!appBuild.includes("com.alphacephei:vosk-android")) {
+  appBuild = appBuild.replace(/dependencies\\s*\\{/, "dependencies {\\n    implementation 'com.alphacephei:vosk-android:0.3.75@aar'\\n    implementation 'net.java.dev.jna:jna:5.18.1@aar'");
+  await writeFile(appGradle, appBuild, "utf8");
+}
+const settingsPath = "android/settings.gradle";
+let settings = await readFile(settingsPath, "utf8");
+if (!settings.includes("include ':models'")) {
+  settings += "\\ninclude ':models'\\n";
+  await writeFile(settingsPath, settings, "utf8");
+}
+await mkdir("android/models", { recursive: true });
+await writeFile("android/models/build.gradle", `plugins { id 'com.android.library' }
+
+android {
+    namespace "org.vosk.models"
+    compileSdkVersion 35
+    defaultConfig { minSdkVersion 23 }
+    buildFeatures { buildConfig = false }
+    sourceSets { main { assets.srcDirs += "$buildDir/generated/assets" } }
+}
+
+tasks.register('genUUID') {
+    def outputDir = file("$buildDir/generated/assets/model-en-us")
+    doLast {
+        mkdir outputDir
+        new File(outputDir, "uuid").text = UUID.randomUUID().toString()
+    }
+}
+preBuild.dependsOn(genUUID)
+`, "utf8");
 
 const main = join("android/app/src/main/java", ...packagePath.split("."), "MainActivity.java");
 let activity = await readFile(main, "utf8");
 if (!activity.includes("OfflineSpeechPlugin")) {
-  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;");
-  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(OfflineSpeechPlugin.class);\n        super.onCreate(savedInstanceState);\n    }");
+  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;");
+  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(OfflineSpeechPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }");
   if (!activity.includes("OfflineSpeechPlugin")) throw new Error("Could not register OfflineSpeechPlugin in MainActivity");
   await writeFile(main, activity, "utf8");
 }
-console.log("Offline-only Android speech plugin installed.");
+console.log("Bundled Vosk offline speech recognition installed.");
