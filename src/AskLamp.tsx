@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import type { Bible } from "./store";
 import type { Screen } from "./FabMenu";
 import { answerOffline, type HymnRecord } from "./askLampEngine";
@@ -25,8 +26,8 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [hymns, setHymns] = useState<HymnRecord[]>([]);
   const [ready, setReady] = useState(false);
-  const [onlinePrompt, setOnlinePrompt] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [speaking, setSpeaking] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -55,7 +56,6 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
     const text = value.trim();
     if (!text || !ready) return;
     setQuery("");
-    setOnlinePrompt(null);
     const userMessage = makeMessage("user", text);
     const result = answerOffline(text, bible, hymns);
     const assistantMessage = makeMessage("assistant", result.text, result);
@@ -63,6 +63,28 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
     await saveAskLampMessage(userMessage);
     await saveAskLampMessage(assistantMessage);
     inputRef.current?.blur();
+  };
+
+  const speak = async (message: AskLampMessage) => {
+    try {
+      if (speaking === message.id) {
+        await TextToSpeech.stop();
+        setSpeaking(null);
+        return;
+      }
+      await TextToSpeech.stop();
+      setSpeaking(message.id);
+      const spokenText = [
+        message.text,
+        ...(message.passages || []).map((passage) => `${passage.reference}. ${passage.text}`),
+        ...(message.hymns || []).map((hymn) => `Hymn ${hymn.number}: ${hymn.title}`),
+      ].join(" ");
+      await TextToSpeech.speak({ text: spokenText, lang: "en-US", rate: 0.95 });
+    } catch {
+      setNotice("The phone's text-to-speech service is unavailable. Check that an English voice is installed in Android settings.");
+    } finally {
+      setSpeaking(null);
+    }
   };
 
   const navigate = (message: AskLampMessage) => {
@@ -86,7 +108,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       <div className="ask-lamp-head">
         <button className="ask-back" onClick={onClose} aria-label="Back to Bible">←</button>
         <div className="ask-mark">✦</div>
-        <div className="ask-heading"><h1>Ask Lamp</h1><span>Your offline Lampstand guide</span></div>
+        <div className="ask-heading"><h1>Ask Lamp</h1><span>Offline text assistant</span></div>
         <span className="ask-offline"><i /> Offline</span>
         <button className="ask-more" aria-label="Clear conversation history" onClick={() => {
           if (window.confirm("Clear all Ask Lamp conversations stored on this device?")) void clearHistory();
@@ -127,25 +149,11 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
               <div className="ask-hymn" key={hymn.number}><strong>{hymn.number}. {hymn.title}</strong></div>
             ))}
             {message.action && <button className="ask-action" onClick={() => navigate(message)}>{message.action.label} <span>→</span></button>}
-            {message.needsConnection && (
-              <div className="ask-fallback">
-                <button onClick={() => setOnlinePrompt(message.id)}>Request online assistance</button>
-                <span>Nothing is sent until you approve.</span>
-              </div>
-            )}
+            {message.role === "assistant" && <button className="ask-speak" onClick={() => void speak(message)} aria-label={speaking === message.id ? "Stop reading answer" : "Read answer aloud"}>{speaking === message.id ? "■ Stop reading" : "▶ Read aloud"}</button>}
+            {message.needsConnection && <p className="ask-notice">I couldn't find a confident answer in the content installed on this device. Online assistance is not available in this version.</p>}
           </div>
         ))}
 
-        {onlinePrompt && (
-          <div className="ask-consent">
-            <strong>Connect for additional help?</strong>
-            <p>Your question may be sent to an online service. Ask Lamp will only do this after you approve.</p>
-            <div>
-              <button onClick={() => { setNotice("Online assistance is not connected in this testing build. Your question has not been sent."); setOnlinePrompt(null); }}>Continue offline</button>
-              <button onClick={() => { setNotice("Online assistance will be connected in a later testing milestone. No question has been sent."); setOnlinePrompt(null); }}>Allow connection</button>
-            </div>
-          </div>
-        )}
         {notice && <p className="ask-notice" role="status">{notice}<button onClick={() => setNotice("")}>Dismiss</button></p>}
         <div ref={bottomRef} />
       </div>
