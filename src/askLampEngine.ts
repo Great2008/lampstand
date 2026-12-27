@@ -28,14 +28,14 @@ function normalize(value: string) {
 }
 
 function parseReference(query: string): { book: number; chapter: number; verse: number } | null {
-  const match = query.match(/^(.+?)\s+(\d+)(?:\s*:\s*(\d+))?$/);
-  if (!match) return null;
-  const name = normalize(match[1]);
-  const book = BOOKS.findIndex((item) => normalize(item) === name || normalize(item).startsWith(name));
-  if (book < 0) return null;
-  return { book, chapter: Number(match[2]) - 1, verse: Number(match[3] || 0) };
+  for (const [book, title] of BOOKS.entries()) {
+    const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = query.match(new RegExp(`(?:^|\\b)${escaped}\\s+(\\d+)(?:\\s*:\\s*(\\d+))?\\b`, "i"));
+    if (!match) continue;
+    return { book, chapter: Number(match[1]) - 1, verse: Number(match[2] || 0) };
+  }
+  return null;
 }
-
 function findNavigation(query: string) {
   return NAVIGATION.find((item) => item.terms.some((term) => query.includes(term)));
 }
