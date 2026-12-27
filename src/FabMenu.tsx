@@ -30,10 +30,8 @@ const GROUPS = [
 ];
 type Entry = { key: string; label: string; icon: ReactNode; on: boolean; run: () => void };
 
-const GAP = 44; // vertical space per pill, in pixels
+const GAP = 44;
 
-// Hides on scroll down, returns on scroll up or near the top.
-// Capture mode also catches scrolling inside inner containers.
 function useHideOnScroll(resetKey: string) {
   const [hidden, setHidden] = useState(false);
 
@@ -46,7 +44,7 @@ function useHideOnScroll(resetKey: string) {
       const y = el.scrollTop;
       const prev = last.get(el);
       if (prev === undefined) { last.set(el, y); return; }
-      if (Math.abs(y - prev) < 8) return; // ignore tiny jitters
+      if (Math.abs(y - prev) < 8) return;
       setHidden(y > prev && y > 60);
       last.set(el, y);
     };
@@ -57,7 +55,6 @@ function useHideOnScroll(resetKey: string) {
   return hidden;
 }
 
-// Theme colors come from CSS variables, with fallbacks
 const solid = "var(--menu-bg, #173D30)";
 const text = "var(--menu-text, #F3EEDC)";
 const gold = "var(--menu-accent, #C5A15A)";
@@ -70,8 +67,31 @@ export default function FabMenu({ active, onSelect, onAskLamp, lift = false }: {
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggered = useRef(false);
   const [holding, setHolding] = useState(false);
-  const cancelHold = () => { if (holdTimer.current) clearTimeout(holdTimer.current); holdTimer.current = null; setHolding(false); };
-  const startHold = () => { cancelHold(); longPressTriggered.current = false; setHolding(true); holdTimer.current = setTimeout(() => { holdTimer.current = null; longPressTriggered.current = true; setHolding(false); setOpen(false); setGroup(null); onAskLamp(); }, 3000); };
+
+  const cancelHold = () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+    setHolding(false);
+  };
+
+  // Capture the pointer on touch-down. Android can otherwise emit pointerleave
+  // when a finger drifts a few pixels, cancelling the timer while the CSS ring
+  // continues animating and misleading the user into thinking the hold worked.
+  const startHold = (event: React.PointerEvent<HTMLButtonElement>) => {
+    cancelHold();
+    longPressTriggered.current = false;
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture may be unavailable */ }
+    setHolding(true);
+    holdTimer.current = setTimeout(() => {
+      holdTimer.current = null;
+      longPressTriggered.current = true;
+      setHolding(false);
+      setOpen(false);
+      setGroup(null);
+      onAskLamp();
+    }, 3000);
+  };
+
   useEffect(() => () => { if (holdTimer.current) clearTimeout(holdTimer.current); }, []);
   const close = () => { setOpen(false); setGroup(null); };
   const pick = (id: Screen) => { onSelect(id); close(); };
@@ -132,8 +152,9 @@ export default function FabMenu({ active, onSelect, onAskLamp, lift = false }: {
         <button
           onPointerDown={startHold}
           onPointerUp={cancelHold}
-          onPointerLeave={cancelHold}
+          onPointerLeave={() => { /* Pointer capture keeps a small finger drift from cancelling the hold. */ }}
           onPointerCancel={cancelHold}
+          onLostPointerCapture={cancelHold}
           onContextMenu={(event) => event.preventDefault()}
           onClick={() => { if (longPressTriggered.current) { longPressTriggered.current = false; return; } open ? close() : setOpen(true); }}
           className={holding ? "fab-holding" : undefined}
@@ -142,12 +163,12 @@ export default function FabMenu({ active, onSelect, onAskLamp, lift = false }: {
           style={{
             position: "relative", display: "grid", placeItems: "center", width: 56, height: 56, padding: 0,
             borderRadius: "50%", border: `2px solid ${gold}`, background: solid, color: text,
-            boxShadow: "0 8px 20px rgba(0,0,0,.35)",
+            boxShadow: "0 8px 20px rgba(0,0,0,.35)", touchAction: "none", userSelect: "none", WebkitUserSelect: "none",
           }}
         >
           {open
             ? I(<path d="M6 6l12 12M18 6L6 18" />)
-            : <img src="/crest.png" alt="" width={34} height={34} style={{ objectFit: "contain" }} />}
+            : <img src="/crest.png" alt="" width={34} height={34} style={{ objectFit: "contain", pointerEvents: "none" }} />}
         </button>
       </div>
     </>
