@@ -92,21 +92,12 @@ public class OfflineSpeechPlugin extends Plugin {
                         notifyListeners("partialResult", data);
                     } catch (Exception ignored) {}
                 }
-                @Override public void onResult(String hypothesis) {
-                    try {
-                        String text = new JSONObject(hypothesis).optString("text", "");
-                        if (!text.isEmpty()) {
-                            JSObject data = new JSObject();
-                            data.put("text", text);
-                            notifyListeners("partialResult", data);
-                        }
-                    } catch (Exception ignored) {}
-                }
+                @Override public void onResult(String hypothesis) { complete(hypothesis); }
                 @Override public void onFinalResult(String hypothesis) { complete(hypothesis); }
                 @Override public void onError(Exception error) { fail("Offline speech recognition failed: " + error.getMessage() + ". Your audio was not sent online."); }
                 @Override public void onTimeout() {
                     if (pendingCall != null) {
-                        try { complete(speechService == null ? "{}" : "{}"); }
+                        try { complete(recognizer.getFinalResult()); }
                         catch (Exception ignored) { fail("No speech was recognised. Please try again."); }
                     }
                 }
