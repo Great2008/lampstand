@@ -9,7 +9,6 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 - Normal short-tap FAB behaviour remains unchanged.
 - Core question handling must work without a network connection.
 - Conversation history is stored locally on the device.
-- Online assistance is opt-in only. A question must never be sent remotely without a clear user action.
 - The test Android application uses the separate package ID `org.ccgworld.lampstand.dev` and display name `Lampstand Test`.
 
 ## Existing offline assets reused
@@ -22,7 +21,7 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 
 - `askLampEngine.ts`: deterministic, local-only reference lookup, Bible keyword search, hymn discovery and in-app navigation intents.
 - `askLampStore.ts`: IndexedDB conversation history with a localStorage fallback.
-- `AskLamp.tsx`: text chat interface, local results and an explicit online-consent placeholder.
+- `AskLamp.tsx`: text chat interface, local results and phone-based spoken playback using Android text-to-speech.
 - `FabMenu.tsx`: three-second long-press gesture with early-release cancellation.
 - `capacitor.config.json`: separate test app identity.
 - `.github/workflows/build.yml`: test branch builds upload artifacts but the GitHub Release publishing step runs only on `main`.
@@ -30,8 +29,8 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 ## Important limitations for the next milestones
 
 - Offline AI generation is not yet integrated. Current answers are retrieval-based and cite passages from the installed KJV.
-- The online consent UI is a placeholder in this milestone; it deliberately sends no data. A secure online AI provider/backend still needs to be selected and configured.
-- Ask Lamp accepts typed text only. No microphone permission, speech recognition, or speech playback is used.
+- Online assistance is intentionally excluded. Ask Lamp never sends questions or conversation data to a remote service.
+- Ask Lamp accepts typed text only. It has no microphone permission or speech recognition. Answers can optionally be read aloud using the phone's installed text-to-speech voice.
 
 ## Manual test checklist
 
