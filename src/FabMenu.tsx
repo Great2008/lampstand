@@ -20,6 +20,7 @@ const ALL: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: "quiz", label: "Quiz", icon: I(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></>) },
   { id: "downloads", label: "Audio", icon: I(<><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></>) },
   { id: "settings", label: "Settings", icon: I(<><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" /><circle cx="15" cy="17" r="2.5" /></>) },
+  { id: "ask-lamp", label: "Ask Lamp", icon: I(<><path d="M12 3a7 7 0 0 0-4 12.7c.8.6 1.3 1.3 1.5 2.3h5c.2-1 .7-1.7 1.5-2.3A7 7 0 0 0 12 3z" /><path d="M9.5 21h5M10 18h4M12 7v4M10 9h4" /></>) },
 ];
 
 const find = (id: Screen) => ALL.find((i) => i.id === id)!;
@@ -104,6 +105,7 @@ export default function FabMenu({ active, onSelect, onAskLamp, lift = false }: {
     : [
         ...GROUPS.map((g) => ({ key: g.key, label: `${g.label} ›`, icon: g.icon, on: g.items.includes(active), run: () => setGroup(g.key) })),
         { key: "settings", label: "Settings", icon: find("settings").icon, on: active === "settings", run: () => pick("settings") },
+        { key: "ask-lamp", label: "Ask Lamp", icon: find("ask-lamp").icon, on: active === "ask-lamp", run: () => pick("ask-lamp") },
       ];
   const n = entries.length;
 
