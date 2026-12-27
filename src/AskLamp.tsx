@@ -86,7 +86,12 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       }
       await TextToSpeech.stop();
       setSpeaking(message.id);
-      await TextToSpeech.speak({ text: message.text, lang: "en-US", rate: 0.95 });
+      const spokenText = [
+        message.text,
+        ...(message.passages || []).map((passage) => `${passage.reference}. ${passage.text}`),
+        ...(message.hymns || []).map((hymn) => `Hymn ${hymn.number}: ${hymn.title}`),
+      ].join(" ");
+      await TextToSpeech.speak({ text: spokenText, lang: "en-US", rate: 0.95 });
     } catch {
       setNotice("No compatible English text-to-speech voice is available on this device. Install an offline English voice in Android settings.");
     } finally {
@@ -177,7 +182,9 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       <form className="ask-composer" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)}
           placeholder="Ask about a verse, hymn or feature…" aria-label="Ask Lamp a question" disabled={!ready} />
-        <button type="button" className="ask-mic" onClick={() => setNotice("Offline voice recognition is being added in the next voice-engine milestone. Text questions and offline spoken answers are available now.")} aria-label="Voice input">🎙</button>
+        <button type="button" className="ask-mic" onClick={() => setNotice("Offline voice recognition is being added in the next voice-engine milestone. Text questions and offline spoken answers are available now.")} aria-label="Voice input">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+        </button>
         <button type="submit" className="ask-send" disabled={!query.trim() || !ready} aria-label="Send question">↑</button>
       </form>
     </section>
