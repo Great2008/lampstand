@@ -4,6 +4,7 @@ import type { Bible } from "./store";
 import type { Screen } from "./FabMenu";
 import { answerOffline, type HymnRecord } from "./askLampEngine";
 import { clearAskLampHistory, loadAskLampHistory, saveAskLampMessage, type AskLampMessage } from "./askLampStore";
+import { OfflineSpeech } from "./offlineSpeech";
 import "./ask-lamp.css";
 
 type Props = {
@@ -27,6 +28,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
   const [hymns, setHymns] = useState<HymnRecord[]>([]);
   const [ready, setReady] = useState(false);
   const [speaking, setSpeaking] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
   const [onlinePrompt, setOnlinePrompt] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -96,6 +98,32 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       setNotice("No compatible English text-to-speech voice is available on this device. Install an offline English voice in Android settings.");
     } finally {
       setSpeaking(null);
+    }
+  };
+
+  const startVoiceInput = async () => {
+    if (listening) {
+      try { await OfflineSpeech.cancelListening(); } catch { /* recognition may already have ended */ }
+      setListening(false);
+      return;
+    }
+    setListening(true);
+    setNotice("Listening with this device's offline English speech recognizer. No audio is sent online.");
+    try {
+      const result = await OfflineSpeech.startListening();
+      const spoken = result.text?.trim();
+      if (spoken) {
+        setQuery(spoken);
+        setNotice("Speech recognised offline. Review your words, then tap Send when ready.");
+        inputRef.current?.focus();
+      } else {
+        setNotice("No speech was recognised. Please try again.");
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Offline speech recognition is unavailable.";
+      setNotice(message);
+    } finally {
+      setListening(false);
     }
   };
 
@@ -182,7 +210,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       <form className="ask-composer" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)}
           placeholder="Ask about a verse, hymn or feature…" aria-label="Ask Lamp a question" disabled={!ready} />
-        <button type="button" className="ask-mic" onClick={() => setNotice("Offline voice recognition is being added in the next voice-engine milestone. Text questions and offline spoken answers are available now.")} aria-label="Voice input">
+        <button type="button" className={`ask-mic ${listening ? "is-listening" : ""}`} onClick={() => void startVoiceInput()} aria-label={listening ? "Cancel voice input" : "Start offline voice input"} aria-pressed={listening}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
         </button>
         <button type="submit" className="ask-send" disabled={!query.trim() || !ready} aria-label="Send question">↑</button>
