@@ -36,6 +36,21 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
 
   useEffect(() => {
     let active = true;
+    let handle: import("@capacitor/core").PluginListenerHandle | undefined;
+    OfflineSpeech.addListener("partialResult", ({ text }) => {
+      if (active && text.trim()) setQuery(text);
+    }).then((listener) => {
+      if (active) handle = listener;
+      else void listener.remove();
+    }).catch(() => undefined);
+    return () => {
+      active = false;
+      if (handle) void handle.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     Promise.all([
       loadAskLampHistory(),
       fetch("/hymns.json").then((response) => {
