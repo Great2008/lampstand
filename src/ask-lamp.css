@@ -29,7 +29,6 @@
 .ask-result span { line-height:1.5; }
 .ask-hymn { padding:10px; margin:7px 0; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); border-radius:10px; }
 .ask-action { margin:8px 0!important; background:var(--accent)!important; color:var(--bg)!important; border:0!important; }
-.ask-speak { display:block; margin:6px 0 0!important; padding:5px 9px!important; font-size:11px!important; border:0!important; opacity:.7; }
 .ask-fallback { display:flex; flex-direction:column; align-items:flex-start; gap:5px; margin-top:10px; }
 .ask-fallback button { margin:0; background:var(--accent); color:var(--bg); }
 .ask-fallback span { font-size:10px; opacity:.65; }
@@ -42,8 +41,5 @@
 .ask-composer { position:sticky; bottom:0; z-index:14; display:flex; align-items:center; gap:7px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent); background:var(--bg); }
 .ask-composer input { flex:1; min-width:0; margin:0; border-radius:24px; padding:13px 15px; font-size:12px; }
 .ask-composer button { width:42px; height:42px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; }
-.ask-mic { background:var(--bg); font-size:17px!important; }
-.ask-mic.is-listening { background:var(--accent); color:var(--bg); animation:ask-mic-pulse 1.2s ease-in-out infinite; }
-@keyframes ask-mic-pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 20%,transparent); } }
 .ask-send { background:var(--menu-bg)!important; color:var(--menu-text)!important; font-size:22px!important; }
 .ask-send:disabled { opacity:.35; }
