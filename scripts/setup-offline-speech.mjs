@@ -32,6 +32,7 @@ import org.vosk.android.StorageService;
 public class OfflineSpeechPlugin extends Plugin {
     private Model model;
     private SpeechService speechService;
+    private Recognizer activeRecognizer;
     private PluginCall pendingCall;
     private boolean loadingModel = false;
 
@@ -81,6 +82,7 @@ public class OfflineSpeechPlugin extends Plugin {
     private void beginRecognition() {
         try {
             Recognizer recognizer = new Recognizer(model, 16000.0f);
+            activeRecognizer = recognizer;
             speechService = new SpeechService(recognizer, 16000.0f);
             notifyListeners("speechState", state("Listening offline…"));
             speechService.startListening(new org.vosk.android.RecognitionListener() {
@@ -169,6 +171,7 @@ public class OfflineSpeechPlugin extends Plugin {
             try { speechService.shutdown(); } catch (Exception ignored) {}
             speechService = null;
         }
+        if (activeRecognizer != null) { activeRecognizer.close(); activeRecognizer = null; }
     }
 
     @Override protected void handleOnDestroy() {
