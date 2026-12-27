@@ -198,7 +198,7 @@ if (!xml.includes('android.permission.RECORD_AUDIO')) {
 const appGradle = "android/app/build.gradle";
 let appBuild = await readFile(appGradle, "utf8");
 if (!appBuild.includes("com.alphacephei:vosk-android")) {
-  appBuild = appBuild.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.alphacephei:vosk-android:0.3.75@aar'\n    implementation 'net.java.dev.jna:jna:5.18.1@aar'");
+  appBuild = appBuild.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.alphacephei:vosk-android:0.3.75@aar'\n    implementation 'net.java.dev.jna:jna:5.18.1@aar'\n    implementation project(':models')");
   await writeFile(appGradle, appBuild, "utf8");
 }
 const settingsPath = "android/settings.gradle";
