@@ -79,3 +79,9 @@ label.row.dl { border: 1px solid var(--accent); border-radius: 10px; padding: 10
 .player-controls button { min-width: 48px; padding: 10px 14px; font-size: 18px; }
 .player-controls .big { min-width: 64px; background: var(--accent); color: var(--bg); }
 :root[data-player="on"] main { padding-bottom: 260px; }
+
+
+/* Three-second long-press feedback for Ask Lamp */
+.fab-holding { position: relative; }
+.fab-holding::after { content: ""; position: absolute; inset: -6px; border: 3px solid var(--menu-accent, #C5A15A); border-radius: 50%; pointer-events: none; animation: fab-hold-progress 3s linear forwards; }
+@keyframes fab-hold-progress { from { transform: rotate(0deg) scale(.92); opacity: .35; } to { transform: rotate(360deg) scale(1.12); opacity: 1; } }
