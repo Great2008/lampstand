@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "devotional" | "maps" | "downloads" | "prayer" | "quiz" | "settings";
+export type Screen = "bible" | "hymns" | "search" | "saved" | "plans" | "dictionary" | "devotional" | "maps" | "downloads" | "prayer" | "quiz" | "settings" | "ask-lamp";
 
 const I = (d: ReactNode) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -62,11 +62,17 @@ const solid = "var(--menu-bg, #173D30)";
 const text = "var(--menu-text, #F3EEDC)";
 const gold = "var(--menu-accent, #C5A15A)";
 
-export default function FabMenu({ active, onSelect, lift = false }: { active: Screen; onSelect: (s: Screen) => void; lift?: boolean }) {
+export default function FabMenu({ active, onSelect, onAskLamp, lift = false }: { active: Screen; onSelect: (s: Screen) => void; onAskLamp: () => void; lift?: boolean }) {
   const [open, setOpen] = useState(false);
   const scrolledAway = useHideOnScroll(active);
   const hidden = scrolledAway && !open;
   const [group, setGroup] = useState<string | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggered = useRef(false);
+  const [holding, setHolding] = useState(false);
+  const cancelHold = () => { if (holdTimer.current) clearTimeout(holdTimer.current); holdTimer.current = null; setHolding(false); };
+  const startHold = () => { cancelHold(); longPressTriggered.current = false; setHolding(true); holdTimer.current = setTimeout(() => { holdTimer.current = null; longPressTriggered.current = true; setHolding(false); setOpen(false); setGroup(null); onAskLamp(); }, 3000); };
+  useEffect(() => () => { if (holdTimer.current) clearTimeout(holdTimer.current); }, []);
   const close = () => { setOpen(false); setGroup(null); };
   const pick = (id: Screen) => { onSelect(id); close(); };
   const current = GROUPS.find((g) => g.key === group);
@@ -124,7 +130,13 @@ export default function FabMenu({ active, onSelect, lift = false }: { active: Sc
         })}
 
         <button
-          onClick={() => (open ? close() : setOpen(true))}
+          onPointerDown={startHold}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onPointerCancel={cancelHold}
+          onContextMenu={(event) => event.preventDefault()}
+          onClick={() => { if (longPressTriggered.current) { longPressTriggered.current = false; return; } open ? close() : setOpen(true); }}
+          className={holding ? "fab-holding" : undefined}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
           style={{
