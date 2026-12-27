@@ -123,7 +123,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       return;
     }
     setListening(true);
-    setNotice("Listening with this device's offline English speech recognizer. No audio is sent online.");
+    setNotice("Listening with the bundled Vosk English model. Speech is processed on this device; no audio is sent online.");
     try {
       const result = await OfflineSpeech.startListening();
       const spoken = result.text?.trim();
