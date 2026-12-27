@@ -158,8 +158,8 @@ if (!xml.includes('android.permission.RECORD_AUDIO')) {
 const main = join("android/app/src/main/java", ...packagePath.split("."), "MainActivity.java");
 let activity = await readFile(main, "utf8");
 if (!activity.includes("OfflineSpeechPlugin")) {
-  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;");
-  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(OfflineSpeechPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }");
+  activity = activity.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;");
+  activity = activity.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(OfflineSpeechPlugin.class);\n        super.onCreate(savedInstanceState);\n    }");
   if (!activity.includes("OfflineSpeechPlugin")) throw new Error("Could not register OfflineSpeechPlugin in MainActivity");
   await writeFile(main, activity, "utf8");
 }
