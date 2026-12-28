@@ -3,6 +3,7 @@ import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import type { Bible } from "./store";
 import type { Screen } from "./FabMenu";
 import { answerOffline, type HymnRecord } from "./askLampEngine";
+import { loadDictionary, type Entry } from "./dictionary";
 import { clearAskLampHistory, loadAskLampHistory, saveAskLampMessage, type AskLampMessage } from "./askLampStore";
 import "./ask-lamp.css";
 
@@ -25,6 +26,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
   const [messages, setMessages] = useState<AskLampMessage[]>([]);
   const [query, setQuery] = useState("");
   const [hymns, setHymns] = useState<HymnRecord[]>([]);
+  const [dictionary, setDictionary] = useState<Entry[]>([]);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [speaking, setSpeaking] = useState<string | null>(null);
@@ -39,10 +41,12 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
         if (!response.ok) throw new Error("Hymns unavailable");
         return response.json() as Promise<HymnRecord[]>;
       }).catch(() => [] as HymnRecord[]),
-    ]).then(([history, hymnData]) => {
+      loadDictionary(),
+    ]).then(([history, hymnData, dictionaryData]) => {
       if (!active) return;
       setMessages(history);
       setHymns(hymnData);
+      setDictionary(dictionaryData);
       setReady(true);
     });
     return () => { active = false; };
@@ -57,7 +61,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
     if (!text || !ready) return;
     setQuery("");
     const userMessage = makeMessage("user", text);
-    const result = answerOffline(text, bible, hymns);
+    const result = answerOffline(text, bible, hymns, dictionary);
     const assistantMessage = makeMessage("assistant", result.text, result);
     setMessages((current) => [...current, userMessage, assistantMessage]);
     await saveAskLampMessage(userMessage);
@@ -76,6 +80,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       setSpeaking(message.id);
       const spokenText = [
         message.text,
+        ...(message.dictionary ? ["Dictionary definition of " + message.dictionary.term + ". " + message.dictionary.definition] : []),
         ...(message.passages || []).map((passage) => `${passage.reference}. ${passage.text}`),
         ...(message.hymns || []).map((hymn) => `Hymn ${hymn.number}: ${hymn.title}`),
       ].join(" ");
@@ -100,7 +105,6 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
   const clearHistory = async () => {
     await clearAskLampHistory();
     setMessages([]);
-    setOnlinePrompt(null);
   };
 
   return (
@@ -108,7 +112,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
       <div className="ask-lamp-head">
         <button className="ask-back" onClick={onClose} aria-label="Back to Bible">←</button>
         <div className="ask-mark">✦</div>
-        <div className="ask-heading"><h1>Ask Lamp</h1><span>Offline text assistant</span></div>
+        <div className="ask-heading"><h1>Ask Lamp</h1><span>Offline Bible & dictionary guide</span></div>
         <span className="ask-offline"><i /> Offline</span>
         <button className="ask-more" aria-label="Clear conversation history" onClick={() => {
           if (window.confirm("Clear all Ask Lamp conversations stored on this device?")) void clearHistory();
@@ -120,21 +124,27 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
           <div className="ask-welcome">
             <div className="ask-welcome-icon">✧</div>
             <h2>How can I help you today?</h2>
-            <p>Explore Scripture, discover hymns and find your way around Lampstand — even without internet.</p>
+            <p>Explore Scripture, understand Bible terms with the offline dictionary, discover hymns and find your way around Lampstand.</p>
             <div className="ask-suggestions">
-              {["Show me scriptures about faith", "Find a hymn about grace", "Explain John 3:16", "Open my prayer journal"].map((item) => (
+              {["Explain grace", "What does covenant mean?", "Define sanctification", "Explain John 3:16", "Find a hymn about grace"].map((item) => (
                 <button key={item} onClick={() => void submit(item)}>{item}<span>↗</span></button>
               ))}
             </div>
           </div>
         )}
 
-        {!ready && <p className="ask-loading">Preparing your offline guide…</p>}
+        {!ready && <p className="ask-loading">Preparing your offline Bible and dictionary…</p>}
 
         {messages.map((message) => (
           <div className={`ask-message ${message.role}`} key={message.id}>
             <div className="ask-message-label">{message.role === "user" ? "You" : "Ask Lamp"}</div>
             <p>{message.text}</p>
+            {message.dictionary && (
+              <div className="ask-dictionary">
+                <div className="ask-source-label">OFFLINE DICTIONARY · {message.dictionary.term}</div>
+                <p>{message.dictionary.definition}</p>
+              </div>
+            )}
             {message.passages?.map((passage) => (
               <button className="ask-result" key={passage.reference} onClick={() => {
                 const match = passage.reference.match(/^(.+?) (\d+):(\d+)$/);
@@ -160,7 +170,7 @@ export default function AskLamp({ bible, goTo, onNavigate, onClose }: Props) {
 
       <form className="ask-composer" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)}
-          placeholder="Ask about a verse, hymn or feature…" aria-label="Ask Lamp a question" disabled={!ready} />
+          placeholder="Ask about a Bible term, verse or hymn…" aria-label="Ask Lamp a question" disabled={!ready} />
         <button type="submit" className="ask-send" disabled={!query.trim() || !ready} aria-label="Send question">↑</button>
       </form>
     </section>
