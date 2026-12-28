@@ -7,7 +7,6 @@ import Journal from "./Journal";
 import Quiz from "./Quiz";
 import Devotional from "./Devotional";
 import Maps from "./Maps";
-import Update from "./Update";
 import BugReport from "./BugReport";
 import { syncDevotionals } from "./devoSync";
 import Listen from "./Listen";
@@ -23,6 +22,7 @@ import { setDaily } from "./daily";
 import { askExactTiming } from "./exact";
 import { PALETTES, swatch, applyPalette } from "./palettes";
 import FabMenu, { type Screen } from "./FabMenu";
+import AskLamp from "./AskLamp";
 
 
 type Theme = "system" | "light" | "dark";
@@ -118,7 +118,6 @@ export default function App() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
     </div>
-    <Update />
     <main>
       {screen === "bible" && (
         <>
@@ -148,6 +147,8 @@ export default function App() {
           )}
         </>
       )}
+
+      {screen === "ask-lamp" && bible && <AskLamp bible={bible} goTo={goTo} onNavigate={setScreen} onClose={() => setScreen("bible")} />}
 
       {screen === "settings" && (
         <section>
@@ -190,7 +191,7 @@ export default function App() {
       {screen === "plans" && bible && <Plans bible={bible} goTo={goTo} />}
 
       <PlayerBar open={() => { const p = getState(); goTo(p.book, p.chapter, p.verse); }} />
-      <FabMenu active={screen} onSelect={setScreen} lift={playing} />
+      <FabMenu active={screen} onSelect={setScreen} onAskLamp={() => setScreen("ask-lamp")} lift={playing} />
     </main>
     </>
   );

@@ -1,6 +1,6 @@
 {
-  "appId": "org.ccgworld.lampstand",
-  "appName": "Lampstand",
+  "appId": "org.ccgworld.lampstand.dev",
+  "appName": "Lampstand Test",
   "webDir": "dist",
   "plugins": {
     "LocalNotifications": { "smallIcon": "ic_stat_lamp", "iconColor": "#0B5D3B" }
