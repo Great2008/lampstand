@@ -45,3 +45,7 @@
 .ask-send:disabled { opacity:.35; }
 
 .ask-speak { display:block; margin:6px 0 0!important; padding:5px 9px!important; font-size:11px!important; border:0!important; opacity:.75; background:transparent; color:var(--fg); }
+
+.ask-dictionary { margin:10px 0; padding:12px; border:1px solid color-mix(in srgb,var(--accent) 40%,transparent); border-radius:12px; background:color-mix(in srgb,var(--accent) 7%,var(--bg)); }
+.ask-source-label { margin-bottom:7px; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.06em; }
+.ask-dictionary p { white-space:pre-wrap; line-height:1.65; }
