@@ -5,6 +5,7 @@ export type AskLampMessage = {
   text: string;
   createdAt: number;
   passages?: { reference: string; text: string }[];
+  dictionary?: { term: string; definition: string };
   hymns?: { number: number; title: string }[];
   action?: { label: string; screen: string; book?: number; chapter?: number; verse?: number };
   needsConnection?: boolean;
