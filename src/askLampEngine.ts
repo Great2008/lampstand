@@ -44,9 +44,9 @@ function findNavigation(query: string) {
 function extractBibleTerm(query: string): string | null {
   const patterns = [
     /^(?:please )?(?:explain|define|describe) (?:the biblical term |the bible term |the word )?(.+?)$/,
-    /^(?:what does|what is the meaning of) (?:the word )?(.+?) mean\\??$/,
+    /^(?:what does|what is the meaning of) (?:the word )?(.+?) mean$/,
     /^(?:meaning of|definition of) (?:the word )?(.+?)$/,
-    /^what is (?:the biblical meaning of |the bible meaning of |the meaning of )(.+?)\\??$/,
+    /^what is (?:the biblical meaning of |the bible meaning of |the meaning of )(.+?)$/,
   ];
   for (const pattern of patterns) {
     const match = query.match(pattern);
