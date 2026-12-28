@@ -4,7 +4,8 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 
 ## Product requirements
 
-- Text-only interaction; voice recognition and voice playback are not part of Ask Lamp.
+- Text-only interaction; no voice recognition or online service.
+- Answers can be read aloud using the phone's installed text-to-speech voice.
 - Holding the Lampstand FAB for three seconds opens Ask Lamp.
 - Normal short-tap FAB behaviour remains unchanged.
 - Core question handling must work without a network connection.
@@ -15,7 +16,16 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 
 - The KJV Bible is loaded from the packaged `/kjv.json` asset.
 - Hymns are loaded from the packaged `/hymns.json` asset.
+- Easton's Bible Dictionary is downloaded at build time and packaged as `/dictionary.json`.
 - Bible book names and the existing Bible navigation callback are reused.
+
+## Offline Bible term explanations
+
+- Recognises prompts such as `Explain grace`, `What does covenant mean?` and `Define sanctification`.
+- Searches the existing Easton's Bible Dictionary and separately searches the installed KJV for related verses.
+- Displays dictionary and Scripture results as separate sources, with verse references that open in the Bible reader.
+- The dictionary is a historical 1897 reference work; results are labelled as such and users are encouraged to read Scripture in context.
+- If neither local source finds a match, Ask Lamp says so rather than inventing a definition.
 
 ## Initial implementation
 
@@ -44,5 +54,5 @@ Ask Lamp is being developed on `feature/ask-lamp`. It is not part of the product
 8. Enable airplane mode and repeat local searches.
 9. Verify Ask Lamp has no microphone button, microphone permission request, or voice playback control.
 10. Close and reopen Ask Lamp and verify conversation history remains.
-11. Verify that declining online assistance sends no question and that the current consent placeholder sends nothing even when approved.
+11. Verify dictionary term explanations work in airplane mode.
 12. Verify existing Lampstand production package ID, update flow and release assets remain unchanged.
