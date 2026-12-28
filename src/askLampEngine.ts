@@ -1,6 +1,7 @@
 import { BOOKS } from "./books";
 import type { Bible } from "./store";
 import type { AskLampMessage } from "./askLampStore";
+import type { Entry } from "./dictionary";
 
 export type HymnRecord = {
   number: number;
@@ -8,7 +9,7 @@ export type HymnRecord = {
   chorus?: string;
   verses: { verse: number | string; text: string }[];
 };
-export type AskLampResult = Pick<AskLampMessage, "text" | "passages" | "hymns" | "action" | "needsConnection">;
+export type AskLampResult = Pick<AskLampMessage, "text" | "passages" | "hymns" | "action" | "needsConnection" | "dictionary">;
 
 const NAVIGATION: { terms: string[]; label: string; screen: string }[] = [
   { terms: ["open bible", "bible reader", "read bible"], label: "Open Bible", screen: "bible" },
@@ -40,6 +41,27 @@ function findNavigation(query: string) {
   return NAVIGATION.find((item) => item.terms.some((term) => query.includes(term)));
 }
 
+function extractBibleTerm(query: string): string | null {
+  const patterns = [
+    /^(?:please )?(?:explain|define|describe) (?:the biblical term |the bible term |the word )?(.+?)$/,
+    /^(?:what does|what is the meaning of) (?:the word )?(.+?) mean\\??$/,
+    /^(?:meaning of|definition of) (?:the word )?(.+?)$/,
+    /^what is (?:the biblical meaning of |the bible meaning of |the meaning of )(.+?)\\??$/,
+  ];
+  for (const pattern of patterns) {
+    const match = query.match(pattern);
+    if (match?.[1]) { const term = match[1].replace(/[?.!]+$/g, '').trim(); if (term && !parseReference(term)) return term; }
+  }
+  return null;
+}
+
+function lookupDictionary(term: string, dictionary: Entry[]) {
+  const needle = normalize(term);
+  return dictionary.find(([word]) => normalize(word) === needle)
+    ?? dictionary.find(([word]) => normalize(word).startsWith(needle))
+    ?? dictionary.find(([word]) => normalize(word).includes(needle));
+}
+
 function searchBible(query: string, bible: Bible) {
   const ignored = new Set(["the", "and", "for", "with", "about", "what", "where", "show", "find", "give", "me", "does", "bible", "scripture", "scriptures", "verse", "verses", "please", "tell", "talk"]);
   const terms = normalize(query).split(" ").filter((word) => word.length > 2 && !ignored.has(word));
@@ -63,7 +85,7 @@ function searchHymns(query: string, hymns: HymnRecord[]) {
   }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 5).map(({ hymn }) => hymn);
 }
 
-export function answerOffline(queryText: string, bible: Bible, hymns: HymnRecord[]): AskLampResult {
+export function answerOffline(queryText: string, bible: Bible, hymns: HymnRecord[], dictionary: Entry[] = []): AskLampResult {
   const query = normalize(queryText);
   if (!query) return { text: "Ask me about a Bible passage, a hymn, or a feature in Lampstand." };
 
@@ -83,6 +105,22 @@ export function answerOffline(queryText: string, bible: Bible, hymns: HymnRecord
       passages,
       action: { label: "Read in Lampstand", screen: "bible", book: reference.book, chapter: reference.chapter, verse: reference.verse },
     };
+  }
+
+  const bibleTerm = extractBibleTerm(query);
+  if (bibleTerm) {
+    const entry = lookupDictionary(bibleTerm, dictionary);
+    const hits = searchBible(bibleTerm, bible);
+    const passages = hits.slice(0, 5).map((hit) => ({
+      reference: `${BOOKS[hit.book]} ${hit.chapter + 1}:${hit.verse + 1}`,
+      text: hit.text,
+    }));
+    if (entry || passages.length) return {
+      text: `Here is what I found about “${bibleTerm}” using the offline dictionary and your King James Bible. The dictionary entry is a historical reference; compare the cited verses and read them in context.`,
+      dictionary: entry ? { term: entry[0], definition: entry[1] } : undefined,
+      passages,
+    };
+    return { text: `I couldn't find “${bibleTerm}” in the dictionary or the installed King James Bible. Try another spelling or a shorter form of the term.` };
   }
 
   const navigation = findNavigation(query);
