@@ -28,6 +28,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Install image conversion tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
       - name: Fetch Lampstand launch artwork
         run: |
           set -euo pipefail
@@ -108,7 +113,7 @@ jobs:
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
           sha256sum "$APK" | tee lampstand.apk.sha256
-          stat --printf='Verified APK size: %s bytes\n' "$APK"
+          stat --printf='Verified APK size: %s bytes\\n' "$APK"
 
       - uses: actions/upload-artifact@v4
         with:
