@@ -9,6 +9,8 @@ concurrency:
 on:
   push:
     branches: [main, feature/ask-lamp, feature/splash-screen]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
