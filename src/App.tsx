@@ -35,6 +35,7 @@ export default function App() {
   const [bible, setBible] = useState<string[][][] | null>(null);
   const [error, setError] = useState(false);
   const [showLaunchScreen, setShowLaunchScreen] = useState(true);
+  const [launchMinimumElapsed, setLaunchMinimumElapsed] = useState(false);
   const [verse, setVerse] = useState(0);
   const [picking, setPicking] = useState(false);
   const [marks, setMarks] = useStored<Marks>("marks", {});
@@ -55,10 +56,12 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.photo = photo ? "on" : "off"; }, [photo]);
 
   useEffect(() => {
-    if (!bible && !error) return;
-    const timer = window.setTimeout(() => setShowLaunchScreen(false), 900);
+    const timer = window.setTimeout(() => setLaunchMinimumElapsed(true), 10_000);
     return () => window.clearTimeout(timer);
-  }, [bible, error]);
+  }, []);
+  useEffect(() => {
+    if (launchMinimumElapsed && (bible || error)) setShowLaunchScreen(false);
+  }, [launchMinimumElapsed, bible, error]);
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
   }, []);
