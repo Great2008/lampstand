@@ -34,6 +34,7 @@ export default function App() {
   const [place, setPlace] = useStored("place", { book: 0, chapter: 0 });
   const [bible, setBible] = useState<string[][][] | null>(null);
   const [error, setError] = useState(false);
+  const [showLaunchScreen, setShowLaunchScreen] = useState(true);
   const [verse, setVerse] = useState(0);
   const [picking, setPicking] = useState(false);
   const [marks, setMarks] = useStored<Marks>("marks", {});
@@ -53,6 +54,11 @@ export default function App() {
   const [photo, setPhoto] = useStored("photo", true);
   useEffect(() => { document.documentElement.dataset.photo = photo ? "on" : "off"; }, [photo]);
 
+  useEffect(() => {
+    if (!bible && !error) return;
+    const timer = window.setTimeout(() => setShowLaunchScreen(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [bible, error]);
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
   }, []);
@@ -111,6 +117,7 @@ export default function App() {
 
   return (
     <>
+    {showLaunchScreen && <div className="launch-screen" role="status" aria-label="Lampstand is loading"><img src="/launch-screen.jpg" alt="Lampstand — The Word. The Worship. The Walk." /></div>}
     <div className="top">
       <img src="/crest.png" alt="" />
       <span>Lampstand</span>
