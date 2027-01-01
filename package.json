@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/fetch-bible.mjs && node scripts/fetch-study.mjs && vite build"
+    "build": "node scripts/fetch-bible.mjs && node scripts/fetch-study.mjs && node scripts/fetch-red-letter.mjs && vite build"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
