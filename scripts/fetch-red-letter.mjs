@@ -133,10 +133,9 @@ for (const [bookName, slug, bookIndex] of BOOKS) {
         if (!redTarget.has(index)) continue;
         const token = target[index];
         const previous = ranges[ranges.length - 1];
-        if (previous && previous[1] <= token.start && !target.slice(0, index).some((_, k) => k >= index - 1 && false)) {
+        if (previous && index > 0 && redTarget.has(index - 1)) {
           // Merge consecutive red words, including the intervening spaces and punctuation.
-          if (index > 0 && redTarget.has(index - 1)) previous[1] = token.end;
-          else ranges.push([token.start, token.end]);
+          previous[1] = token.end;
         } else {
           ranges.push([token.start, token.end]);
         }
