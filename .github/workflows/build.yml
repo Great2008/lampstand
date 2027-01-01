@@ -8,7 +8,9 @@ concurrency:
 
 on:
   push:
-    branches: [main, feature/ask-lamp]
+    branches: [main, feature/ask-lamp, feature/splash-screen]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -26,6 +28,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Install image conversion tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Fetch Lampstand launch artwork
+        run: |
+          set -euo pipefail
+          mkdir -p assets public
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/181f2052-a341-46c5-ade5-3e70c84d6b3e' -o /tmp/lampstand-launch.jpg
+          test -s /tmp/lampstand-launch.jpg
+          cp /tmp/lampstand-launch.jpg public/launch-screen.jpg
+          convert /tmp/lampstand-launch.jpg -resize 864x1536^ -gravity center -extent 864x1536 assets/splash.png
+          file assets/splash.png
       - run: npm install
       - run: npm run build
       - run: test -d android || npx cap add android
@@ -97,7 +113,7 @@ jobs:
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
           sha256sum "$APK" | tee lampstand.apk.sha256
-          stat --printf='Verified APK size: %s bytes\n' "$APK"
+          stat --printf='Verified APK size: %s bytes\\n' "$APK"
 
       - uses: actions/upload-artifact@v4
         with:
