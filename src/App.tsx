@@ -26,6 +26,21 @@ import AskLamp from "./AskLamp";
 
 
 type Theme = "system" | "light" | "dark";
+type RedRange = [number, number];
+
+function VerseWords({ text, ranges }: { text: string; ranges: RedRange[] }) {
+  if (!ranges.length) return <>{text}</>;
+  const parts: JSX.Element[] = [];
+  let cursor = 0;
+  ranges.forEach(([start, end], index) => {
+    if (start < cursor || start < 0 || end > text.length || end <= start) return;
+    if (start > cursor) parts.push(<span key={`plain-${index}`}>{text.slice(cursor, start)}</span>);
+    parts.push(<span key={`red-${index}`} className="jesus-words">{text.slice(start, end)}</span>);
+    cursor = end;
+  });
+  if (cursor < text.length) parts.push(<span key="plain-end">{text.slice(cursor)}</span>);
+  return <>{parts}</>;
+}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("bible");
@@ -33,6 +48,7 @@ export default function App() {
   const [size, setSize] = useStored("size", 19);
   const [place, setPlace] = useStored("place", { book: 0, chapter: 0 });
   const [bible, setBible] = useState<string[][][] | null>(null);
+  const [redLetter, setRedLetter] = useState<Record<string, RedRange[]>>({});
   const [error, setError] = useState(false);
   const [showLaunchScreen, setShowLaunchScreen] = useState(true);
   const [launchMinimumElapsed, setLaunchMinimumElapsed] = useState(false);
@@ -64,6 +80,9 @@ export default function App() {
   }, [launchMinimumElapsed, bible, error]);
   useEffect(() => {
     fetch("/kjv.json").then((r) => r.json()).then(setBible).catch(() => setError(true));
+  }, []);
+  useEffect(() => {
+    fetch("/red-letter.json").then((r) => r.json()).then(setRedLetter).catch(() => setRedLetter({}));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => {
@@ -144,7 +163,7 @@ export default function App() {
           {bible && <Listen book={book} chapter={chapter} />}
           <article style={{ fontSize: size }}>
             {bible?.[book][chapter].map((v, i) => <p key={i} id={`v${i + 1}`} onClick={() => setSelected(i + 1)}
-              className={[verse === i + 1 || selected === i + 1 ? "picked" : "", marks[`${book}.${chapter}.${i + 1}`]?.hl ? "hl" : ""].join(" ")}><sup>{i + 1}</sup> {v}</p>)}
+              className={[verse === i + 1 || selected === i + 1 ? "picked" : "", marks[`${book}.${chapter}.${i + 1}`]?.hl ? "hl" : ""].join(" ")}><sup>{i + 1}</sup> <VerseWords text={v} ranges={redLetter[`${BOOKS[book]} ${chapter + 1}:${i + 1}`] ?? []} /></p>)}
           </article>
           <nav>
             <button onClick={() => step(-1)}>Previous</button>
