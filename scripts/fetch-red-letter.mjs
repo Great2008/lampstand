@@ -147,15 +147,15 @@ for (const [bookName, slug, bookIndex] of BOOKS) {
       for (const range of ranges) {
         let [start, end] = range;
         let left = start;
-        while (left > 0 && /\\s/u.test(targetText[left - 1])) left--;
-        if (left > 0 && /[^\\p{L}\\p{N}\\s]/u.test(targetText[left - 1])) {
-          while (left > 0 && /[^\\p{L}\\p{N}\\s]/u.test(targetText[left - 1])) left--;
+        while (left > 0 && /\s/u.test(targetText[left - 1])) left--;
+        if (left > 0 && /[^\p{L}\p{N}\s]/u.test(targetText[left - 1])) {
+          while (left > 0 && /[^\p{L}\p{N}\s]/u.test(targetText[left - 1])) left--;
           range[0] = left;
         }
         let right = end;
-        while (right < targetText.length && /\\s/u.test(targetText[right])) right++;
-        if (right < targetText.length && /[^\\p{L}\\p{N}\\s]/u.test(targetText[right])) {
-          while (right < targetText.length && /[^\\p{L}\\p{N}\\s]/u.test(targetText[right])) right++;
+        while (right < targetText.length && /\s/u.test(targetText[right])) right++;
+        if (right < targetText.length && /[^\p{L}\p{N}\s]/u.test(targetText[right])) {
+          while (right < targetText.length && /[^\p{L}\p{N}\s]/u.test(targetText[right])) right++;
           range[1] = right;
         }
       }
